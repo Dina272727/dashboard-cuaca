@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather & Air Quality Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Weather & Air Quality Dashboard</h1>
+        <p>Pemantauan Cuaca dan Kualitas Udara Kota di Indonesia</p>
+    </header>
+
+    <main>
+        <section class="filter">
+            <label for="city">Pilih Kota:</label>
+            <select id="city">
+                <option value="bandung">Bandung</option>
+                <option value="jakarta">Jakarta</option>
+                <option value="surabaya">Surabaya</option>
+                <option value="yogyakarta">Yogyakarta</option>
+                <option value="semarang">Semarang</option>
+            </select>
+        </section>
+
+        <section class="info">
+            <div class="card">
+                <h3>Suhu</h3>
+                <p id="temperature">Memuat...</p>
+            </div>
+
+            <div class="card">
+                <h3>Kelembapan</h3>
+                <p id="humidity">Memuat...</p>
+            </div>
+
+            <div class="card">
+                <h3>PM2.5</h3>
+                <p id="pm25">Memuat...</p>
+            </div>
+        </section>
+
+        <section class="charts">
+            <div class="chart-card">
+                <h2>Tren Suhu dan PM2.5</h2>
+                <canvas id="lineChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>Perbandingan Suhu Kota</h2>
+                <canvas id="barChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>Kategori Kualitas Udara</h2>
+                <canvas id="doughnutChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <footer class="dashboard-footer">
+        <p><strong>Sumber Data:</strong> Open-Meteo API</p>
+        <p><strong>Wilayah:</strong> Bandung, Jakarta, Surabaya, Yogyakarta, dan Semarang</p>
+        <p><strong>Parameter:</strong> Suhu, Kelembapan, dan PM2.5</p>
+        <p><strong>Terakhir diperbarui:</strong> <span id="lastUpdate">-</span></p>
+        <p>Dashboard Pemantauan Cuaca dan Kualitas Udara</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
