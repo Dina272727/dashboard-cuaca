@@ -61,6 +61,8 @@ nav a.active,nav a:hover{color:var(--ink);border-color:currentColor}
 #conditions{padding:22px 24px 0;position:relative;isolation:isolate;overflow:hidden;background:#e3ebf0;border-color:transparent}
 #conditions::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sky-img,none) 78% 22%/cover no-repeat;background-color:var(--sky-base)}
 #conditions[data-theme=day]{--sky-base:#e4eef3;--sky-img:url(assets/sky/day.webp)}
+#conditions[data-theme=dusk]{--sky-base:#f8c5a4;--sky-img:url(assets/sky/day.webp)}
+#conditions[data-theme=dusk]::before{background-blend-mode:soft-light}
 #conditions[data-theme=cloudy]{--sky-base:#dde3e7;--sky-img:url(assets/sky/cloudy.webp)}
 #conditions[data-theme=rain]{--sky-base:#d5dee5;--sky-img:url(assets/sky/rain.webp)}
 #conditions[data-theme=fog]{--sky-base:#e4e7e6;--sky-img:url(assets/sky/fog.webp)}

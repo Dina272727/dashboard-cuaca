@@ -187,6 +187,7 @@ $('#detail').onclick=()=>{
   const fetched=t=>t?new Date(t).toLocaleString('id-ID',{timeZone:p.zone})+' '+zoneLabel(t,p.zone):'—'
   modal(p.name,`<p>Pilihan · ${grid(p.lat,p.lon)}</p>
     <p>Waktu berlaku · ${$('#date').textContent}</p>
+    ${h?.sunsetUtc?`<p>Matahari terbenam · ${new Date(h.sunsetUtc).toLocaleTimeString('id-ID',{timeZone:p.zone,hour:'2-digit',minute:'2-digit'})} ${zoneLabel(h.sunsetUtc,p.zone)}</p>`:''}
     <p>Grid cuaca Open-Meteo · ${grid(h?.gridLat,h?.gridLon)}<br>Diambil ${fetched(h?.fetchedUtc)}</p>
     <p>Grid PM2.5 CAMS · ${grid(h?.airGridLat,h?.airGridLon)}<br>Diambil ${fetched(h?.airFetchedUtc)}</p>
     <p>Curah hujan satu jam sebelumnya · ${fmt(h?.rainMm)} mm<br>Arah asal angin · ${fmt(h?.windDeg)}°</p>

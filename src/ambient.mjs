@@ -5,6 +5,10 @@ export function themeFor(hour) {
   if (code>=95) return {theme:'storm',label:'Hujan petir'}
   if (code>=51) return {theme:'rain',label:code<60?'Gerimis':code>=80?'Hujan lokal':'Hujan'}
   if (code>=45) return {theme:'fog',label:'Berkabut'}
+  if (code<=2 && Number.isFinite(hour.sunsetUtc) &&
+      Math.round(hour.sunsetUtc/3600000)*3600000===hour.validUtc) {
+    return {theme:'dusk',label:code===0?'Senja cerah':'Senja berawan'}
+  }
   return {theme:dark?'night':code>=3?'cloudy':'day',label:['Cerah','Cerah berawan','Berawan','Mendung'][code] || 'Berawan'}
 }
 
@@ -40,6 +44,7 @@ export function art(hour) {
   const night=hour.isDay===0,clear=hour.code===0
   let body
   if (theme==='fog') body=`<path stroke="${FOG}" stroke-width="7" stroke-linecap="round" fill="none" d="M18 30h62M32 46h62M14 62h56M38 78h48"/>`
+  else if (theme==='dusk') body=bandedDisc(56,49,26)+'<path stroke="#823e20" stroke-width="5" stroke-linecap="round" d="M13 53h86M23 66h66M37 79h38"/>'
   else if (clear) body=night?moon(56,48,30):bandedDisc(56,48,31)
   else {
     const sky=hour.code<=2?(night?moon(80,29,20):bandedDisc(74,32,21)):''
