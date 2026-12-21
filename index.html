@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Langit · Peta Cuaca Indonesia</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Peta cuaca per jam untuk kota-kota di Indonesia: suhu, hujan, angin, PM2.5, perbandingan kota, dan seberapa akurat prakiraan kemarin.">
+  <meta name="theme-color" content="#eef1f3">
+  <link rel="icon" href="assets/langit-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400..800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -17,13 +22,13 @@
     <symbol id="i-locate" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 17l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 11v6m0-10v.3 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></symbol>
-    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0c0-4-5-9-7-13 M9 15q0 2 2 2"/></symbol>
-    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M6 14a4 4 0 1 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1 1 6 M9 13l-2 6m6-4-2 7m6-9-2 6"/></symbol>
-    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 0-3-3 M2 16h10a3 3 0 1 1-3 3"/></symbol>
-    <symbol id="i-dust" viewBox="0 0 24 24"><path d="M2 8h10m4 0h5M6 12h14M3 16h3m4 0h11M9 4h6m-8 16h9"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3 6.6 12.2a6.3 6.3 0 1 0 10.8 0Z M8 16h8"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M4 6h16 M8 10l-2.5 6 M13.5 10 11 16 M19 10l-2.5 6 M10 19l-1 2"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M5 21V3 M5 4.5l15 2v7l-15 2 M10.5 5.2v9.6 M15.5 5.9v8.2"/></symbol>
+    <symbol id="i-dust" viewBox="0 0 24 24"><path d="M5 6h1M11 4h1M18 6h1M8 11h1M15 10h1M4 15h1M12 14h1M19 15h1M7 20h1M15 19h1"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
     <symbol id="i-time" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M8 7V3h13v13h-4 M3 8h13v13H3Z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></symbol>
@@ -32,7 +37,7 @@
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4"/></symbol>
   </defs></svg>
   <header class="top"><div class="wrap">
-    <a href="#jelajah" class="brand"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><circle cx="28" cy="12" r="10" fill="#ffb635"/><path fill="#00877f" d="M3 24A12 12 0 0 1 25 13a11 11 0 1 1 5 21H6a3 3 0 1 1 0-6h14a2 2 0 1 0 0-4Z"/><path fill="#44b8bd" d="M0 23a12 12 0 0 1 24 0Z"/></svg>Langit</a>
+    <a href="#jelajah" class="brand"><img src="assets/langit-mark.svg" width="34" height="34" alt="">Langit</a>
     <nav aria-label="Navigasi utama"><a href="#jelajah">Jelajah</a><a href="#bandingkan">Bandingkan</a><a href="#aktivitas">Aktivitas</a><a href="#perjalanan">Perjalanan</a><a href="#evaluasi">Evaluasi</a></nav>
     <a href="#sumber" class="source-link"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Sumber data</a>
   </div></header>
@@ -49,7 +54,7 @@
     <div class="hero">
       <section id="conditions" class="panel" aria-label="Prakiraan titik terpilih">
         <div class="citypick"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><select id="city" aria-label="Pilih lokasi"></select></div>
-        <div class="reading"><div><div id="temperature">—</div><strong id="weather">Memuat…</strong></div><div id="art"></div></div>
+        <div class="reading"><div><div id="temperature">—</div><strong id="weather">Memuat…</strong></div></div>
         <div id="feels"></div>
         <div class="stats"><div><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg><span>Kelembapan</span><b id="rhPct">—</b></div><div><svg class="ic" aria-hidden="true"><use href="#i-wind"/></svg><span>Angin</span><b id="windKmh">—</b></div><div><svg class="ic" aria-hidden="true"><use href="#i-rain"/></svg><span>Peluang hujan</span><b id="rainPct">—</b></div><div><svg class="ic" aria-hidden="true"><use href="#i-dust"/></svg><span>PM2.5</span><b id="pm25">—</b></div></div>
         <button id="detail">Detail lokasi &amp; model <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>

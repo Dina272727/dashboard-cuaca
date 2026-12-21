@@ -15,6 +15,13 @@ const hourLabel=(t,zone)=>clock(t,zone)+' '+zoneLabel(t,zone)
 const latest=latestOnly()
 const map=initMap($('#map'),choose,addPoint)
 
+// Gerak kecil yang memberi arti: angka yang berubah naik masuk, langit baru memudar masuk.
+const calm=matchMedia('(prefers-reduced-motion: reduce)')
+function tick(el,html) {
+  if(el.innerHTML===html) return
+  el.innerHTML=html
+  if(!calm.matches) el.animate([{opacity:.2,transform:'translateY(.2em)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.7,.2,1)'})
+}
 function button(label,action) {
   const b=document.createElement('button')
   b.textContent=label
@@ -86,7 +93,7 @@ function timeline(zone) {
     strip.replaceChildren(...day.map(t=>{
       const h=rowAt(t),b=button('',()=>setTime(t))
       b.disabled=!h
-      b.innerHTML=clock(t,zone)+art(h)+'<b>'+fmt(h?.tempC,0)+'°</b><small>☂ '+fmt(h?.rainPct)+'%</small>'
+      b.innerHTML=clock(t,zone)+art(h)+'<b>'+fmt(h?.tempC,0)+'°</b><small><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg>'+fmt(h?.rainPct)+'%</small>'
       b.title=hourLabel(t,zone)+' · '+themeFor(h).label+' · peluang hujan '+fmt(h?.rainPct)+'%'
       return b
     }))
@@ -106,13 +113,16 @@ function render(refit=false) {
   $('#date').textContent=dateLabel(t,zone)+' · '+hourLabel(t,zone)
   $('#kind').textContent=t<currentHour()?'Model masa lalu':'Prakiraan'
   const wx=themeFor(h)
-  $('#conditions').dataset.theme=wx.theme
+  const card=$('#conditions')
+  if(card.dataset.theme!==wx.theme){
+    card.dataset.theme=wx.theme
+    if(!calm.matches) card.animate({opacity:[0,1]},{duration:700,easing:'ease-out',pseudoElement:'::before'})
+  }
   $('#weather').textContent=wx.label
-  $('#temperature').innerHTML=fmt(h?.tempC)+'<small>°C</small>'
-  $('#art').innerHTML=art(h)
+  tick($('#temperature'),fmt(h?.tempC)+'<small>°C</small>')
   $('#feels').textContent='Terasa seperti '+fmt(h?.feelsC)+' °C'
   for(const id of ['rhPct','windKmh','rainPct','pm25']){
-    $('#'+id).innerHTML=fmt(h?.[id])+' <small>'+layers[id][1]+'</small>'
+    tick($('#'+id),fmt(h?.[id])+' <small>'+layers[id][1]+'</small>')
   }
   timeline(zone)
   map(places,hours,view,refit)

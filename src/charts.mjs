@@ -13,7 +13,7 @@ const OTHER = '#7b8a94';
 const BIN_COLORS = ['#a8ddd6', '#4fb3a8', '#007c72', '#0b5563', '#152743'];
 const BIN_EDGES = [0, 10, 20, 30, 40];
 const STORY_METRICS = ['tempC', 'rainPct', 'pm25'];
-const NAVY = '#152743';
+const NAVY = '#0f1c2a';
 
 const placeZone = (places, id) => places.find(p => p.id === id)?.zone ?? places[0]?.zone ?? 'Asia/Jakarta';
 

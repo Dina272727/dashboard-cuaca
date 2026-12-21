@@ -12,7 +12,7 @@
 - Peta Leaflet: titik suhu, kelembapan, peluang dan curah hujan, angin, serta PM2.5 untuk 5 kota di Jawa atau 10 kota di Indonesia, ditambah pencarian lokasi dan klik peta.
 - Fitur interaktif: tooltip Chart.js, dropdown kota/lapisan/stasiun, penggeser waktu per jam (kemarin–lusa) dengan putar, jeda dan kecepatan 1×/3×/6×, pilihan 2–4 kota untuk dibandingkan, klik legenda donat, klik peringkat ekstrem dan kalimat temuan untuk menyorot kota, tabel data yang bisa dibuka.
 - Fitur tambahan: rekomendasi jam terbaik untuk aktivitas luar ruang dan prakiraan hujan sepanjang rute Telkom University → Jalan Braga.
-- Animasi: animasi entrance dan transisi Chart.js, pemutaran waktu per jam yang menggerakkan peta, kartu dan grafik bersamaan, serta ikon cuaca melayang. Animasi grafik dan ikon dimatikan bila perangkat meminta pengurangan gerak; pemutaran waktu hanya berjalan saat pengguna menekan Putar.
+- Animasi: animasi entrance dan transisi Chart.js, pemutaran waktu per jam yang menggerakkan peta, kartu dan grafik bersamaan, angka kartu yang naik masuk saat berganti, dan latar langit yang memudar masuk saat cuaca berubah. Semua animasi dimatikan bila perangkat meminta pengurangan gerak; pemutaran waktu hanya berjalan saat pengguna menekan Putar.
 - Tampilan ambien: warna kartu utama mengikuti kondisi cuaca serta siang/malam pada jam terpilih.
 
 ## Sumber Data
@@ -47,6 +47,8 @@ node --test
 - Chart.js 4.6.3 (visualisasi)
 - Leaflet 1.9.4 + ubin OpenStreetMap (peta)
 - HTML + CSS + JavaScript (modul ES, tanpa build)
+- Font Schibsted Grotesk dan IBM Plex Mono (Google Fonts)
+- Latar langit dibuat dengan Nano Banana (Gemini), logo dan ikon digambar sebagai SVG
 - Vercel (deployment)
 
 ## Anggota

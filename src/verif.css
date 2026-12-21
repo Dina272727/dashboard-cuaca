@@ -1,26 +1,26 @@
 /* F5 Weather Reality Check. Semua aturan dibatasi .rc agar tidak bentrok dengan gaya bersama. */
-.rc { --rc-navy: #152743; --rc-teal: #007c72; --rc-line: #dce4e8; --rc-muted: #4a5a6e; color: var(--rc-navy); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.rc { --rc-navy: var(--ink, #0f1c2a); --rc-teal: var(--ink, #0f1c2a); --rc-line: var(--line, #d4dce2); --rc-muted: var(--sub, #4e5e6d); color: var(--rc-navy); font-family: inherit; }
 .rc h2 { margin: 0 0 6px; font-size: 1.35rem; }
 .rc h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .rc .rc-head p, .rc .rc-note, .rc .rc-period { margin: 0; color: var(--rc-muted); font-size: .9rem; line-height: 1.5; }
 .rc .rc-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0 8px; }
 .rc .rc-controls label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
 .rc .rc-controls select { min-height: 44px; max-width: 100%; }
-.rc .rc-seg { display: inline-flex; border: 1px solid var(--rc-line); border-radius: 10px; overflow: hidden; }
+.rc .rc-seg { display: inline-flex; border: 1px solid var(--line-2, #aebbc6); border-radius: 6px; overflow: hidden; }
 .rc .rc-seg button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 0; background: #fff; color: var(--rc-navy); cursor: pointer; font: inherit; }
 .rc .rc-seg button + button { border-left: 1px solid var(--rc-line); }
 .rc .rc-seg button[aria-pressed="true"] { background: var(--rc-teal); color: #fff; font-weight: 600; }
-.rc .rc-seg button:focus-visible { outline: 3px solid var(--rc-teal); outline-offset: -3px; }
-.rc .rc-warn { margin: 12px 0; padding: 10px 12px; border-left: 4px solid #b26a00; background: #fff6e8; border-radius: 6px; color: var(--rc-navy); font-size: .9rem; }
+.rc .rc-seg button:focus-visible { outline: 2px solid var(--focus, #1f5fbf); outline-offset: -3px; }
+.rc .rc-warn { margin: 12px 0; padding: 10px 12px; border: 1px solid #e7c77d; background: #fbefd2; border-radius: 6px; color: var(--rc-navy); font-size: .9rem; }
 .rc .rc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
-.rc .rc-card { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rc-line); border-radius: 12px; }
+.rc .rc-card { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rc-line); border-radius: 8px; }
 .rc .rc-card span { font-size: .8rem; color: var(--rc-muted); font-weight: 600; }
-.rc .rc-card strong { font-size: 1.45rem; color: var(--rc-teal); font-variant-numeric: tabular-nums; }
+.rc .rc-card strong { font: 600 1.45rem/1.2 var(--mono, monospace); letter-spacing: -.03em; color: var(--rc-teal); }
 .rc .rc-card small { color: var(--rc-muted); font-size: .78rem; }
 .rc .rc-figure { margin: 0; }
 .rc .rc-figure figcaption { font-weight: 600; font-size: .92rem; margin-bottom: 8px; }
 .rc .rc-chart { position: relative; height: 300px; }
-.rc .rc-trace { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--rc-line); border-radius: 10px; font-size: .88rem; }
+.rc .rc-trace { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--rc-line); border-radius: 8px; font-size: .88rem; }
 .rc .rc-trace p { margin: 0 0 6px; }
 .rc .rc-trace dl { margin: 0; display: grid; gap: 2px 0; }
 .rc .rc-trace dt { font-weight: 600; margin-top: 4px; }
@@ -33,7 +33,7 @@
 .rc .rc-scroll th, .rc .rc-scroll td { padding: 6px 8px; border-bottom: 1px solid var(--rc-line); text-align: right; }
 .rc .rc-scroll th[scope="row"], .rc .rc-scroll thead th:first-child { text-align: left; }
 .rc .rc-scroll th[scope="row"] span { display: block; font-weight: 400; color: var(--rc-muted); font-size: .78rem; }
-.rc .rc-scroll tr[aria-current="true"] { background: #eef7f6; }
+.rc .rc-scroll tr[aria-current="true"] { background: var(--hover, #e5eaee); }
 .rc .rc-scroll td.rc-lost { text-align: left; max-width: 280px; color: var(--rc-muted); }
 .rc .rc-matrix td { min-width: 42px; text-align: center; font-size: .78rem; border: 1px solid #fff; }
 .rc .rc-matrix thead th { text-align: center; font-weight: 600; }

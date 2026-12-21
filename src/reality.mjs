@@ -8,7 +8,7 @@ import {
 const H = 3600e3;
 const DAY = 24 * H;
 const MIN_CELL = 5; // sel matriks dengan sampel lebih sedikit diberi warna abu-abu
-const NAVY = '#152743';
+const NAVY = '#0f1c2a';
 const TEAL = '#007c72';
 const ZONE_ABBR = { 'Asia/Jakarta': 'WIB', 'Asia/Makassar': 'WITA', 'Asia/Jayapura': 'WIT' };
 

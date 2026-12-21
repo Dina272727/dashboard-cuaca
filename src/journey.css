@@ -2,22 +2,22 @@
 
 .pln-scope {
   --pln-bg: #ffffff;
-  --pln-surface: #f7fafb;
-  --pln-surface-alt: #f0f5f7;
-  --pln-ink: #152743;
-  --pln-muted: #425570;
-  --pln-accent: #007c72;
-  --pln-accent-dark: #005c54;
-  --pln-accent-soft: #eaf6f4;
-  --pln-border: #dce4e8;
+  --pln-surface: #f5f7f8;
+  --pln-surface-alt: #eef1f3;
+  --pln-ink: var(--ink, #0f1c2a);
+  --pln-muted: var(--sub, #4e5e6d);
+  --pln-accent: var(--ink, #0f1c2a);
+  --pln-accent-dark: var(--ink, #0f1c2a);
+  --pln-accent-soft: var(--hover, #e5eaee);
+  --pln-border: var(--line, #d4dce2);
   --pln-warn-bg: #fff7e6;
   --pln-warn-ink: #8a4b00;
   --pln-warn-border: #e6c27a;
   --pln-danger-bg: #fdf1f1;
   --pln-danger-ink: #9b2226;
   --pln-danger-border: #e6b4b8;
-  --pln-radius-sm: 10px;
-  --pln-radius-md: 14px;
+  --pln-radius-sm: 6px;
+  --pln-radius-md: 8px;
   color: var(--pln-ink);
   font-family: inherit;
   min-width: 0;
@@ -35,7 +35,7 @@
 .pln-scope.pln-card-fallback {
   background: var(--pln-bg);
   padding: 20px;
-  border-radius: 18px;
+  border-radius: 10px;
   border: 1px solid var(--pln-border);
 }
 
@@ -79,7 +79,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-size: 0.8rem;
   font-weight: 600;
   background: var(--pln-surface);
@@ -117,7 +117,7 @@
 .pln-scope .pln-preset-btn {
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 3px;
   border: 1px solid var(--pln-border);
   background: var(--pln-bg);
   color: var(--pln-ink);
@@ -313,7 +313,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: 3px;
   font-size: 0.76rem;
   font-weight: 700;
   background: var(--pln-surface-alt);
@@ -326,8 +326,8 @@
 }
 
 .pln-score-num {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font: 600 1.25rem/1.2 var(--mono, monospace);
+  letter-spacing: -0.03em;
   color: var(--pln-accent-dark);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -349,14 +349,14 @@
 .pln-score-bar {
   width: 100%;
   height: 7px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--pln-surface-alt);
   overflow: hidden;
 }
 
 .pln-score-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--pln-accent);
 }
 

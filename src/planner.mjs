@@ -234,8 +234,8 @@ function renderRouteSvg(route, segments) {
       <rect x="0" y="0" width="${width}" height="${height}" fill="#fbfdfe" />
       <polyline points="${polylinePoints}" fill="none" stroke="#9eb4c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
       ${markersHtml}
-      <text x="${Math.max(10, startPt.x - 14)}" y="${Math.min(height - 8, startPt.y + 4)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#152743">Mulai: Telkom</text>
-      <text x="${Math.max(10, endPt.x + 14)}" y="${Math.max(16, endPt.y + 4)}" font-size="10.5" font-weight="700" fill="#152743">Tujuan: Braga</text>
+      <text x="${Math.max(10, startPt.x - 14)}" y="${Math.min(height - 8, startPt.y + 4)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f1c2a">Mulai: Telkom</text>
+      <text x="${Math.max(10, endPt.x + 14)}" y="${Math.max(16, endPt.y + 4)}" font-size="10.5" font-weight="700" fill="#0f1c2a">Tujuan: Braga</text>
     </svg>
   `;
 }

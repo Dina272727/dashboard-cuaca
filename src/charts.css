@@ -3,11 +3,11 @@
 .cx-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .cx-ins { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .cx-fig { margin: 0; min-width: 0; }
-.cx-fig:focus-visible { outline: 3px solid #007c72; outline-offset: 2px; }
-.cx-h2 { font-size: 18px; margin: 0 0 12px; }
+.cx-fig:focus-visible { outline: 2px solid var(--focus, #1f5fbf); outline-offset: 2px; }
+.cx-h2 { font-size: 19px; margin: 0 0 12px; }
 .cx-h3 { font-size: 16px; margin: 0 0 4px; }
 .cx-summary, .cx-note, .cx-empty { color: var(--sub, #53677d); font-size: 13px; margin: 0 0 12px; }
-.cx-empty { padding: 24px; border: 1px dashed #dce4e8; border-radius: 12px; text-align: center; }
+.cx-empty { padding: 24px; border: 1px dashed var(--line-2, #aebbc6); border-radius: 6px; text-align: center; }
 .cx-canvas { position: relative; height: 300px; }
 .cx-canvas-pie { height: 280px; }
 .cx-canvas[hidden] { display: none; }
@@ -15,31 +15,31 @@
 .cx-places { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
 .cx-places legend { font-size: 13px; color: var(--sub, #53677d); margin-bottom: 8px; padding: 0; }
 .cx-checks { display: flex; flex-wrap: wrap; gap: 8px; }
-.cx-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid #dce4e8; border-radius: 11px; cursor: pointer; font-size: 14px; }
-.cx-check:has(input:checked) { border-color: #007c72; background: #f0f9f7; }
+.cx-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line-2, #aebbc6); border-radius: 6px; cursor: pointer; font-size: 14px; transition: background-color .15s, border-color .15s; }
+.cx-check:has(input:checked) { border-color: var(--ink, #0f1c2a); background: var(--hover, #e5eaee); }
 .cx-check:has(input:disabled) { opacity: .5; cursor: default; }
-.cx-check input { accent-color: #007c72; margin: 0; }
-.cx-swatch { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #dce4e8; color: #fff; font-size: 11px; font-weight: 700; }
+.cx-check input { accent-color: var(--ink, #0f1c2a); margin: 0; }
+.cx-swatch { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; border: 1px solid var(--line, #d4dce2); color: #fff; font: 600 11px/1 var(--mono, monospace); }
 .cx-metric { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px; }
-.cx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.cx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
 
 .cx-scroll { overflow-x: auto; }
 .cx-table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
 .cx-table caption { text-align: left; font-size: 13px; color: var(--sub, #53677d); padding-bottom: 6px; }
-.cx-table th, .cx-table td { padding: 6px 10px; border-bottom: 1px solid #dce4e8; text-align: right; white-space: nowrap; }
+.cx-table th, .cx-table td { padding: 6px 10px; border-bottom: 1px solid var(--line, #d4dce2); text-align: right; white-space: nowrap; }
 .cx-table th:first-child, .cx-table tbody th { text-align: left; }
 .cx-table thead th { font-weight: 600; }
 .cx-table tbody th { font-weight: 500; }
-.cx-now { background: #e2f5f0; }
+.cx-now { background: var(--hover, #e5eaee); }
 .cx-details { margin-top: 8px; }
-.cx-details summary { padding: 8px 0; color: #007c72; }
+.cx-details summary { padding: 8px 0; color: var(--ink, #0f1c2a); font-weight: 600; }
 
 .cx-ext, .cx-story { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.cx-ext li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid #dce4e8; }
+.cx-ext li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #d4dce2); }
 .cx-ext .cx-note { margin: 0; }
 .cx-ext-title { font-weight: 600; min-width: 150px; }
-.cx-ext-val { font-variant-numeric: tabular-nums; font-weight: 700; }
-.cx-link { min-height: 36px; padding: 4px 10px; color: #007c72; }
+.cx-ext-val { font: 600 15px/1.3 var(--mono, monospace); letter-spacing: -.02em; }
+.cx-link { min-height: 36px; padding: 4px 10px; color: var(--ink, #0f1c2a); }
 .cx-story-btn { width: 100%; justify-content: flex-start; text-align: left; font-weight: 500; line-height: 1.45; padding: 10px 14px; }
 
 @media (max-width: 480px) {
