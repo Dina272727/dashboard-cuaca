@@ -165,7 +165,7 @@ export async function initReality(root) {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 400 },
+        animation: matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 400 },
         interaction: { mode: 'index', intersect: false },
         scales: {
           x: {
