@@ -13,7 +13,11 @@ const active=()=>places.find(p=>p.id===view.placeId)
 const rowAt=t=>selectHour(hours,view.placeId,t)
 const hourLabel=(t,zone)=>clock(t,zone)+' '+zoneLabel(t,zone)
 const latest=latestOnly()
-const map=initMap($('#map'),choose,addPoint)
+let map, page, pinOpen=false
+const titles={jelajah:'Peta cuaca',bandingkan:'Bandingkan kota',aktivitas:'Aktivitas',perjalanan:'Perjalanan',evaluasi:'Evaluasi',sumber:'Tentang Langit'}
+const explorer=$('#explorer')
+const expanded=()=>explorer.classList.contains('expanded')
+const needsWeather=()=>page!=='sumber' && page!=='evaluasi'
 
 // Gerak kecil yang memberi arti: angka yang berubah naik masuk, langit baru memudar masuk.
 const calm=matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,7 +33,7 @@ function button(label,action) {
   return b
 }
 function status(message='',retry=false) {
-  $('#notice').hidden=!message
+  $('#notice').hidden=!message || !needsWeather()
   $('#notice span').textContent=message
   $('#retry').hidden=!retry
 }
@@ -39,7 +43,7 @@ function stop(){
   $('#play use').setAttribute('href','#i-play')
   $('#play').setAttribute('aria-label','Putar')
 }
-function choose(id) {
+function choose(id,fromMap=false) {
   if(!places.some(p=>p.id===id)) return
   if(loading && hours.length) {
     latest(Promise.resolve())
@@ -49,8 +53,8 @@ function choose(id) {
   }
   stop()
   view.placeId=id
+  pinOpen=fromMap
   render()
-  if(location.hash && location.hash!=='#jelajah') location.hash='jelajah'
 }
 function setTime(t,manual=true) {
   if(manual) stop()
@@ -109,11 +113,22 @@ function timeline(zone) {
 
 function render(refit=false) {
   const {zone}=active(),t=view.atUtc,h=rowAt(t)
+  const state={hours,places,view:{...view}}
+  if(page!=='jelajah'){
+    if(!$('#context').hidden) renderContext(zone,t)
+    if(hours.length && page==='bandingkan') updateCharts?.(state)
+    if(hours.length && (page==='aktivitas'||page==='perjalanan')) updatePlanner?.(state)
+    return
+  }
   $('#city').value=view.placeId
   $('#date').textContent=dateLabel(t,zone)+' · '+hourLabel(t,zone)
   $('#kind').textContent=t<currentHour()?'Model masa lalu':'Prakiraan'
   const wx=themeFor(h)
   const card=$('#conditions')
+  const wet=['rain','storm'].includes(wx.theme)
+  card.style.setProperty('--rain-alpha',wet?Math.min(.58,.13+(h.rainMm??0)*.085):0)
+  card.style.setProperty('--rain-duration',(1.6-Math.min(1.1,(h?.rainMm??0)*.18))+'s')
+  card.style.setProperty('--light',h?.isDay===0?'.15':h?.isDay===1?'0':'.04')
   if(card.dataset.theme!==wx.theme){
     card.dataset.theme=wx.theme
     if(!calm.matches) card.animate({opacity:[0,1]},{duration:700,easing:'ease-out',pseudoElement:'::before'})
@@ -125,12 +140,31 @@ function render(refit=false) {
     tick($('#'+id),fmt(h?.[id])+' <small>'+layers[id][1]+'</small>')
   }
   timeline(zone)
+  map??=initMap($('#map'),id=>choose(id,true),addPoint)
   map(places,hours,view,refit)
+  $('#map-detail').hidden=!pinOpen
+  if(pinOpen) $('#pin-info').textContent=active().name+' · '+fmt(h?.[view.layer])+' '+layers[view.layer][1]+' · '+hourLabel(t,zone)+' ↗'
   $('#list div').replaceChildren(...mapPoints(places,hours,view).map(p=>
     button(p.name+' · '+fmt(p.value)+' '+p.unit+' · '+hourLabel(t,p.zone),()=>choose(p.id))))
-  const state={hours,places,view:{...view}}
-  updateCharts?.(state)
-  if(!view.playing) updatePlanner?.(state)
+}
+let contextKey=''
+function renderContext(zone,t){
+  $('#context .tools').hidden=page==='perjalanan'
+  if(page==='perjalanan'){
+    $('#page-date').textContent='Telkom University → Jalan Braga · Waktu aktif '+dateLabel(t,'Asia/Jakarta')+' · '+hourLabel(t,'Asia/Jakarta')
+    return
+  }
+  $('#page-date').textContent=active().name+' · '+dateLabel(t,zone)+' · '+hourLabel(t,zone)
+  const key=view.placeId+':'+hours.length+':'+hours[0]?.validUtc+':'+places.map(p=>p.id).join()
+  if(key!==contextKey){
+    contextKey=key
+    $('#page-city').replaceChildren(...places.map(p=>new Option(p.name,p.id)))
+    const date=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',timeZone:zone})
+    $('#page-hour').replaceChildren(...hours.filter(r=>r.placeId===view.placeId).map(r=>
+      new Option(date.format(r.validUtc)+' · '+hourLabel(r.validUtc,zone),r.validUtc)))
+  }
+  $('#page-city').value=view.placeId
+  $('#page-hour').value=String(t)
 }
 let pending,loading=false
 async function refresh(next=places,id=view.placeId,refit=false) {
@@ -163,6 +197,7 @@ async function refresh(next=places,id=view.placeId,refit=false) {
 
 function addPlace(p){
   $('#modal').close()
+  pinOpen=true
   if(places.some(q=>q.id===p.id)) return choose(p.id)
   refresh([...cities.slice(0,+$('#scope').value),p],p.id)
 }
@@ -225,6 +260,26 @@ $('#locate').onclick=()=>{
 }
 $('#close').onclick=()=>$('#modal').close()
 $('#modal').onclose=()=>render()
+$('#page-city').onchange=e=>choose(e.target.value)
+$('#page-hour').onchange=e=>setTime(Number(e.target.value))
+$('#pin-info').onclick=()=>$('#detail').click()
+$('#scale').addEventListener('click',stop)
+$('#pin-close').onclick=()=>{pinOpen=false;$('#map-detail').hidden=true}
+function expand(on){
+  explorer.classList.toggle('expanded',on)
+  document.body.classList.toggle('map-open',on)
+  for(const el of document.querySelectorAll('.top, [data-page=jelajah]>.heading, #list, .colophon')) el.inert=on
+  const ctl=$('#expand')
+  ctl.setAttribute('aria-pressed',String(on))
+  ctl.title=on?'Tutup layar penuh':'Peta layar penuh'
+  ctl.setAttribute('aria-label',ctl.title)
+  ctl.querySelector('use').setAttribute('href',on?'#i-close':'#i-fit')
+  ctl.focus({preventScroll:true})
+}
+$('#expand').onclick=()=>expand(!expanded())
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && expanded() && !$('#modal').open) expand(false)
+})
 $('#retry').onclick=()=>pending?.()
 $('#scope').onchange=e=>refresh(cities.slice(0,+e.target.value),'bandung',true)
 $('#city').onchange=e=>choose(e.target.value)
@@ -239,14 +294,43 @@ $('#speed').onchange=e=>{
 }
 $('#layer').replaceChildren(...Object.entries(layers).map(([k,[label]])=>new Option(label,k)))
 $('#layer').onchange=e=>{view.layer=e.target.value;render()}
+const started=new Set()
 function nav(){
-  for(const a of document.querySelectorAll('nav a')) a.classList.toggle('active',a.hash===(location.hash||'#jelajah'))
+  const key=location.hash.slice(1)
+  page=Object.hasOwn(titles,key)?key:'jelajah'
+  stop()
+  if(expanded()) expand(false)
+  if($('#modal').open) $('#modal').close()
+  document.title='Langit · '+titles[page]
+  document.body.dataset.pageName=page
+  for(const a of document.querySelectorAll('nav a,.source-link')){
+    const selected=a.hash==='#'+page
+    a.classList.toggle('active',selected)
+    if(selected) a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  }
+  for(const item of document.querySelectorAll('[data-page]')) item.hidden=item.dataset.page!==page
+  $('#context').hidden=!['bandingkan','aktivitas','perjalanan'].includes(page)
+  $('#notice').hidden=!needsWeather() || !$('#notice span').textContent
+  if(needsWeather() && !started.has('forecast')){
+    started.add('forecast')
+    refresh()
+  }
+  $('#page-title').textContent=titles[page]
+  if(!started.has(page)){
+    started.add(page)
+    if(page==='bandingkan') mount('#bandingkan',startCharts)
+    if(page==='evaluasi') mount('#evaluasi',startReality)
+    if((page==='aktivitas'||page==='perjalanan')&&!started.has('planner')){
+      started.add('planner')
+      mount('#aktivitas',startPlanner)
+    }
+  }
+  render()
+  window.dispatchEvent(new CustomEvent('langit:page',{detail:{page}}))
+  window.scrollTo(0,0)
+  if(key) $('main').focus({preventScroll:true})
 }
-window.addEventListener('hashchange',nav)
-nav()
-$('#city').replaceChildren(...places.map(p=>new Option(p.name,p.id)))
-render()
-refresh()
 
 // Keep the map usable if an optional component or its provider is unavailable.
 async function mount(id,init) {
@@ -256,16 +340,16 @@ async function mount(id,init) {
     $(id).textContent='Bagian ini gagal dimuat. Muat ulang halaman untuk mencoba lagi.'
   }
 }
-mount('#bandingkan',async()=>{
+async function startCharts(){
   const {initCharts}=await import('./src/charts.mjs')
   $('#bandingkan').addEventListener('cx:selection',e=>{
     Object.assign(view,e.detail)
-    map(places,hours,view)
+    if(page==='jelajah') map?.(places,hours,view)
   })
-  updateCharts=initCharts($('#bandingkan'),$('#insights'),choose)
+  updateCharts=initCharts($('#bandingkan'),$('#insights'),id=>{choose(id,true);location.hash='jelajah'})
   if(hours.length) render()
-})
-mount('#aktivitas',async()=>{
+}
+async function startPlanner(){
   const {initPlanner}=await import('./src/planner.mjs')
   const plan=initPlanner($('#aktivitas'),$('#perjalanan'),ps=>loadHours(ps,{air:false}).then(rainAhead))
   let raw,ahead
@@ -274,8 +358,11 @@ mount('#aktivitas',async()=>{
     plan({...s,hours:ahead})
   }
   if(hours.length) render()
-})
-mount('#evaluasi',async()=>{
+}
+async function startReality(){
   const {initReality}=await import('./src/reality.mjs')
   await initReality($('#evaluasi'))
-})
+}
+window.addEventListener('hashchange',nav)
+$('#city').replaceChildren(...places.map(p=>new Option(p.name,p.id)))
+nav()

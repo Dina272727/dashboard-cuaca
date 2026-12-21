@@ -1,4 +1,6 @@
 import {frameAt} from './time.mjs'
+import {colors,swatches} from './field.mjs'
+import {initOverlay} from './weather-overlay.mjs'
 
 export const layers={
   tempC:['Suhu','°C',[18,22,26,30,34]],
@@ -8,15 +10,15 @@ export const layers={
   rhPct:['Kelembapan','%',[20,40,60,80,90]],
   pm25:['PM2.5','µg/m³',[0,10,20,30,40]]
 }
-const colors=['#357ed4','#00a7a6','#eca521','#f87837','#d34760']
 export function mapPoints(places,hours,view) {
   const frame=frameAt(hours,view)
   const [,unit,limits]=layers[view.layer]
+  const color=swatches(view.layer,limits)
   return places.map(place=>{
     const h=frame.find(h=>h.placeId===place.id)
     const value=h?.[view.layer]??null
     return {...place,unit,value,wind:h?.windDeg,
-      color:value===null?'#8190a0':colors[Math.max(0,limits.findLastIndex(x=>value>=x))]}
+      color:value===null?'#8190a0':'rgb('+color(value).join(',')+')'}
   })
 }
 export function initMap(root,select,add) {
@@ -33,6 +35,7 @@ export function initMap(root,select,add) {
     maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).on('tileerror',()=>notice.textContent='Sebagian peta gagal dimuat. Daftar lokasi tetap tersedia.').addTo(map)
   const markers=new Map()
+  const overlay=initOverlay(map,root,layers)
   let last,points=[],active
   function fit(){
     if(points.length) map.fitBounds(points.map(p=>[p.lat,p.lon]),{
@@ -60,11 +63,13 @@ export function initMap(root,select,add) {
   map.on('zoomend',declutter)
   let width=root.clientWidth
   new ResizeObserver(()=>{
-    map.invalidateSize({pan:false})
+    if(!root.clientWidth) return
+    map.invalidateSize({pan:true,animate:false})
     if(width!==root.clientWidth) fit()
     width=root.clientWidth
   }).observe(root)
   return (places,hours,view,refit=false)=>{
+    if(root.clientWidth && !map.getSize().x) map.invalidateSize({pan:false,animate:false})
     points=mapPoints(places,hours,view)
     active=view.placeId
     if (!last || refit) fit()
@@ -75,6 +80,7 @@ export function initMap(root,select,add) {
       if(xy.x<60||xy.y<85||xy.x>size.x-60||xy.y>size.y-55) map.panTo([current.lat,current.lon],{animate:false})
     }
     last=active
+    overlay(view)
     for(const [id,m] of markers) if(!points.some(p=>p.id===id)){m.remove();markers.delete(id)}
     for(const p of points){
       const html=document.createElement('div')
@@ -112,7 +118,9 @@ export function initMap(root,select,add) {
     }
     declutter()
     const [label,unit,limits]=layers[view.layer]
-    document.querySelector('#scale').innerHTML='<strong>'+label+' ('+unit+')</strong><div>'+limits.map((v,i)=>
-      '<span style="border-color:'+colors[i]+'">'+(i===0?'&lt;'+limits[1]:v+'+')+'</span>').join('')+'</div>'
+    const scale=document.querySelector('#scale')
+    scale.style.setProperty('--ramp','linear-gradient(90deg,'+colors[view.layer].join(',')+')')
+    scale.innerHTML='<strong>'+label+' ('+unit+')</strong><div>'+limits.map((v,i)=>
+      '<span>'+(i===0&&v>0?'≤':'')+v+(i===limits.length-1?'+':'')+'</span>').join('')+'</div>'
   }
 }
