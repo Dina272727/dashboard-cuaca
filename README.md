@@ -2,13 +2,14 @@
 
 > Dashboard interaktif prakiraan cuaca dan PM2.5 per jam untuk kota-kota di Indonesia dari Open-Meteo, dilengkapi evaluasi akurasi prakiraan terhadap pengamatan bandara NOAA.
 
-🌐 Demo: https://dashboard-cuaca-sigma.vercel.app
+🌐 [Demo publik](https://dashboard-cuaca-sigma.vercel.app/) · Versi yang diperiksa pada 21 Desember 2026 berasal dari PR #1. Desain baru dan peta galat stasiun tersedia di branch lokal ini.
 
 ## Isi Dashboard
-- Chart 1: Garis "Kapan paling panas?" — suhu (atau PM2.5) per jam pada tanggal terpilih untuk 1–4 kota, dengan penanda jam aktif.
+- Grafik garis menunjukkan suhu atau variabel lain per jam pada tanggal pilihan untuk 2–4 kota. Garis vertikal menandai jam aktif.
 - Chart 2: Batang horizontal "Di mana lebih panas pada jam yang sama?" — suhu atau PM2.5 antarkota pada satu jam, sumbu mulai dari nol.
 - Chart 3: Donat "Berapa jam PM2.5 berada di tiap rentang?" — jumlah jam prakiraan PM2.5 per rentang 10 µg/m³ (0–10, 10–20, 20–30, 30–40, ≥40), dihitung dari jam yang datanya ada.
-- Chart 4: Garis "Seberapa jauh prakiraan kemarin meleset?" — suhu prakiraan 24 jam sebelumnya dibandingkan suhu METAR di enam bandara, beserta MAE, bias dan RMSE.
+- Grafik evaluasi membandingkan prakiraan suhu 24 jam dengan pengamatan METAR di enam bandara. Kartu MAE, bias dan RMSE memakai seluruh pasangan valid di stasiun pilihan.
+- Peta galat mengurutkan stasiun menurut MAE pada jam UTC yang tersedia di semua stasiun yang memenuhi syarat. Setiap periode membutuhkan minimal 24 pasangan dari sedikitnya tiga tanggal UTC. MAE yang sama setelah pembulatan dua desimal mendapat peringkat sama. Pilih pin atau nama stasiun untuk membuka grafiknya.
 - Peta Leaflet: titik suhu, kelembapan, peluang dan curah hujan, angin, serta PM2.5 untuk 5 kota di Jawa atau 10 kota di Indonesia, ditambah pencarian lokasi dan klik peta.
 - Fitur interaktif: tooltip Chart.js, dropdown kota/lapisan/stasiun, penggeser waktu per jam (kemarin–lusa) dengan putar, jeda dan kecepatan 1×/3×/6×, pilihan 2–4 kota untuk dibandingkan, klik legenda donat, klik peringkat ekstrem dan kalimat temuan untuk menyorot kota, tabel data yang bisa dibuka.
 - Fitur tambahan: rekomendasi jam terbaik untuk aktivitas luar ruang dan prakiraan hujan sepanjang rute Telkom University → Jalan Braga.
@@ -51,8 +52,12 @@ node --test
 - Latar langit dibuat dengan Nano Banana (Gemini), logo dan ikon digambar sebagai SVG
 - Vercel (deployment)
 
+## Deployment di Vercel
+Proyek statis menggunakan direktori utama sebagai akar situs, tanpa proses build. Setelah perubahan disetujui pemilik dan diterbitkan melalui repositori yang terhubung, periksa URL publik dari sesi baru. Pastikan data cuaca, berkas JSON, peta dan empat grafik termuat di laptop dan HP.
+
 ## Anggota
-- Nama 1 (NIM)
-- Nama 2 (NIM)
-- Nama 3 (NIM)
-- Nama 4 (NIM)
+- Jian Hazel Sitorus (103012300187)
+- Al Madinatul Munawara (NIM belum dikonfirmasi)
+- Auliya Marifah (NIM belum dikonfirmasi)
+- Mikhael Restu Mahardhika (NIM belum dikonfirmasi)
+- Mauliani Rahma Fazwat (NIM belum dikonfirmasi)
