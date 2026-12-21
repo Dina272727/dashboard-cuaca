@@ -37,7 +37,7 @@ export function initMap(root,select,add) {
   function fit(){
     if(points.length) map.fitBounds(points.map(p=>[p.lat,p.lon]),{
       paddingTopLeft:[Math.min(72,root.clientWidth*.15),100],
-      paddingBottomRight:[Math.min(72,root.clientWidth*.15),90],maxZoom:10,animate:false})
+      paddingBottomRight:[Math.min(72,root.clientWidth*.15),root.clientWidth<500?140:90],maxZoom:10,animate:false})
   }
   document.querySelector('#fit').onclick=fit
   map.on('click',({latlng})=>add(latlng.lat,latlng.lng))
@@ -84,10 +84,12 @@ export function initMap(root,select,add) {
       name.textContent=p.name
       const suffix=view.layer==='tempC'?'°':view.layer==='rainPct'||view.layer==='rhPct'?'%':''
       value.textContent=p.value===null?'–':Number(p.value.toFixed(1)).toLocaleString('id-ID')+suffix
-      if(view.layer==='windKmh'&&p.wind!=null){
+      if(view.layer==='windKmh'&&p.wind!=null&&p.value>0){
         const arrow=document.createElement('i')
         arrow.textContent='↑'
-        arrow.style.transform='rotate('+(p.wind+180)+'deg)'
+        arrow.style.setProperty('--bearing',(p.wind+180)+'deg')
+        arrow.style.transform='rotate(var(--bearing))'
+        arrow.title='Angin dari '+p.wind+'°'
         value.prepend(arrow)
       }
       html.append(value,name)

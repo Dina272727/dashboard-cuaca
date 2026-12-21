@@ -108,7 +108,8 @@ nav a.active,nav a:hover{color:var(--ink);border-color:currentColor}
 .badge b:before{content:"";background:var(--spot);width:9px;height:9px;border-radius:1px}
 .badge:after{content:"";position:absolute;bottom:-5px;left:calc(50% - 5px);width:10px;height:10px;background:var(--spot);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0f1c2a40}
 .badge span{text-shadow:0 0 3px #fff,0 0 3px #fff,1px 1px #fff,-1px -1px #fff,1px -1px #fff,-1px 1px #fff;white-space:nowrap;color:#0f1c2a;max-width:140px;overflow:hidden;text-overflow:ellipsis}
-.badge i{font-style:normal;display:inline-block}
+.badge i{font-style:normal;display:inline-block;animation:wind-flow 2.4s ease-in-out infinite}
+@keyframes wind-flow{0%,100%{transform:rotate(var(--bearing)) translateY(2px)}50%{transform:rotate(var(--bearing)) translateY(-2px)}}
 .selected b{background:#0f1c2a;color:#fff;box-shadow:0 0 0 2px #fff,0 3px 10px #0f1c2a40}
 .selected:after{box-shadow:0 0 0 4px #0f1c2a33}
 .badge em{display:inline-block;padding:0 4px;border-radius:2px;margin-right:4px;color:#fff;text-shadow:none;font:600 11px/15px var(--mono)}
@@ -178,6 +179,8 @@ dialog::backdrop{background:#0f1c2a73}
  .top .brand{font-size:23px}
 }
 @media(max-width:790px){
+ .days button,#now,#speed,.citypick select,.layer select{min-height:44px}
+ .player button{min-height:44px;width:44px}
  .top .wrap{flex-wrap:wrap;gap:0;padding-top:9px}
  nav{order:3;width:100%;overflow:auto;scrollbar-width:none;gap:24px}
  nav a{padding:11px 0}
