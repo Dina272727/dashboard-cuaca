@@ -18,6 +18,17 @@
 .rc .rc-card strong { font: 600 1.45rem/1.2 var(--mono, monospace); letter-spacing: -.03em; color: var(--rc-teal); }
 .rc .rc-card small { color: var(--rc-muted); font-size: .78rem; }
 .rc .rc-figure { margin: 0; }
+.rc-comparison { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,34%); gap:16px; margin-top:12px; }
+.rc [data-rc="map"] { min-height:280px; border-radius:8px; isolation:isolate; }
+.rc [data-rc="ranking"] { display:grid; gap:5px; }
+.rc [data-rc="ranking"] button { justify-content:start; padding:8px; gap:8px; font-size:13px; }
+.rc [data-rc="ranking"] strong { margin-left:auto; font-family:var(--mono); white-space:nowrap; }
+.rc [data-rc="ranking"] button[aria-pressed=true] { border-color:var(--ink); background:#fff4cf; }
+.rc [data-rc="ranking"] b,.rc .rc-pin { background:var(--ink); color:white; width:24px; height:24px; display:grid; place-items:center; border-radius:50%; }
+.rc .rc-pin { width:26px!important; height:26px!important; margin:-13px!important; font:bold 13px var(--mono); border:2px solid white; box-shadow:0 1px 4px #0f1c2a66; }
+.rc .rc-pin.rc-active { background:var(--sun); color:var(--ink); }
+.rc .rc-pin.rc-missing { background:#5c6770; }
+@media(max-width:760px){.rc-comparison{grid-template-columns:minmax(0,1fr)}}
 .rc .rc-figure figcaption { font-weight: 600; font-size: .92rem; margin-bottom: 8px; }
 .rc .rc-chart { position: relative; height: 300px; }
 .rc .rc-trace { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--rc-line); border-radius: 8px; font-size: .88rem; }

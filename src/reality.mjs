@@ -2,7 +2,7 @@
 // scripts/prepare-verification.mjs; browser pengguna tidak pernah menghubungi server observasi.
 import {
   REASONS, MIN_PAIRS, MIN_UTC_DATES, TOLERANCE_C,
-  unpack, metrics, isSufficient, inPeriod, hourMatrix, coverage,
+  unpack, metrics, isSufficient, inPeriod, hourMatrix, coverage, compareStations,
 } from './verification.mjs';
 
 const H = 3600e3;
@@ -48,7 +48,7 @@ export async function initReality(root) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
   } catch (err) {
-    root.innerHTML = `<div class="panel"><h2>Seberapa jauh prakiraan kemarin meleset?</h2>
+    root.innerHTML = `<div class="panel"><h2>Seberapa akurat prakiraan suhu 24 jam?</h2>
       <p class="rc-warn">Berkas evaluasi tidak dapat dimuat (${esc(err.message)}). Klaim akurasi tidak ditampilkan.</p></div>`;
     return;
   }
@@ -68,14 +68,14 @@ export async function initReality(root) {
   let chart = null;
 
   if (!usable.length) {
-    root.innerHTML = '<div class="panel"><h2>Seberapa jauh prakiraan kemarin meleset?</h2><p class="rc-warn">Tidak ada stasiun dengan pasangan sah. Klaim akurasi tidak ditampilkan.</p></div>';
+    root.innerHTML = '<div class="panel"><h2>Seberapa akurat prakiraan suhu 24 jam?</h2><p class="rc-warn">Tidak ada stasiun dengan pasangan sah. Klaim akurasi tidak ditampilkan.</p></div>';
     return;
   }
 
   root.innerHTML = `
   <div class="panel rc-panel">
     <header class="rc-head">
-      <h2>Seberapa jauh prakiraan kemarin meleset?</h2>
+      <h2>Seberapa akurat prakiraan suhu 24 jam?</h2>
       <p>Suhu yang diprakirakan <strong>24 jam sebelumnya</strong> dibandingkan dengan suhu yang benar-benar tercatat di stasiun bandara pada jam UTC yang sama persis.
       Data historis, diolah lokal pada ${esc(fmtTime(data.fetchedUtc, 'Asia/Jakarta', { year: 'numeric' }))} WIB.</p>
     </header>
@@ -87,7 +87,7 @@ export async function initReality(root) {
         </select>
       </label>
       <div class="rc-seg" role="group" aria-label="Periode">
-        ${periods.map((d) => `<button type="button" data-rc-days="${d}">${d} hari terakhir</button>`).join('')}
+        ${periods.map((d) => `<button type="button" data-rc-days="${d}">${d} hari arsip</button>`).join('')}
       </div>
     </div>
     <p class="rc-period" data-rc="period"></p>
@@ -105,8 +105,16 @@ export async function initReality(root) {
       <div class="rc-scroll" data-rc="matrix"></div>
     </section>
     <section class="rc-sub">
+      <h3>Di mana selisih suhu paling kecil?</h3>
+      <p class="rc-note" data-rc="common"></p>
+      <div class="rc-comparison">
+        <div data-rc="map" role="region" aria-label="Peta galat suhu di stasiun bandara"></div>
+        <div data-rc="ranking"></div>
+      </div>
+    </section>
+    <section class="rc-sub">
       <h3>Cakupan per stasiun</h3>
-      <p class="rc-note">Urut dari barat ke timur, bukan peringkat. Jumlah jam pembanding tiap stasiun berbeda, jadi stasiun tidak diperingkat.</p>
+      <p class="rc-note">Tabel ini memakai semua jam valid di tiap stasiun. Jumlah sampel dan MAE bisa berbeda dari perbandingan pada jam bersama.</p>
       <div class="rc-scroll" data-rc="stations"></div>
     </section>
     <section class="rc-sub rc-method">
@@ -224,6 +232,57 @@ export async function initReality(root) {
     $('matrix').innerHTML = `<table class="rc-matrix"><caption class="rc-sr">Bias per jam lokal</caption><thead><tr><th scope="col">Stasiun</th>${head}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
   }
 
+  const L = window.L;
+  const mapped = stations.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lon));
+  let stationMap;
+  const pins = new Map();
+  function selectStation(id) {
+    $('station').value = id;
+    state.stationId = id;
+    render();
+    $('station').focus({ preventScroll: true });
+    $('station').scrollIntoView({ block: 'center' });
+  }
+  function mountMap() {
+    if (!L || !mapped.length) { $('map').hidden = true; return; }
+    stationMap = L.map($('map'), { scrollWheelZoom: false, zoomSnap: .1, zoomAnimation: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(stationMap);
+    const fit = () => stationMap.invalidateSize().fitBounds(mapped.map(s => [s.lat, s.lon]),
+      { padding: [38, 42], maxZoom: 9, animate: false });
+    fit();
+    new ResizeObserver(fit).observe($('map'));
+    for (const s of mapped) {
+      const pin = L.marker([s.lat, s.lon], { title: s.city, icon: L.divIcon({ className: 'rc-pin' }) })
+        .addTo(stationMap).on('click', () => { if (s.hourly) selectStation(s.id); });
+      pins.set(s.id, pin);
+    }
+  }
+  function renderComparison(per) {
+    const rows = compareStations(inPeriod(allPairs, per), usable.map(s => s.id));
+    $('common').textContent = rows.length
+      ? `MAE pada ${rows[0].n} jam UTC yang sama di ${rows.length} stasiun. Angka pada peta menunjukkan urutan dari galat terkecil. Pilih stasiun untuk melihat seluruh jamnya.`
+      : 'Jam bersama belum cukup untuk membandingkan stasiun.';
+    $('ranking').replaceChildren(...rows.map(row => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(row.id === state.stationId));
+      b.innerHTML = `<b>${row.rank}</b><span>${esc(stationById(row.id).city.split(' (')[0])} · ${esc(row.id)}</span><strong>${fmt(row.mae, 2)} °C</strong>`;
+      b.onclick = () => selectStation(row.id);
+      return b;
+    }));
+    for (const [id, pin] of pins) {
+      const row = rows.find(r => r.id === id);
+      const el = pin.getElement();
+      el.classList.toggle('rc-active', state.stationId === id);
+      el.classList.toggle('rc-missing', !row);
+      el.textContent = row?.rank ?? '–';
+      el.setAttribute('aria-label', stationById(id).city + (row ? ' MAE ' + fmt(row.mae, 2) + ' °C' : ' data terbatas'));
+    }
+  }
+  mountMap();
+
   function renderStations(per) {
     const rows = [...usable].sort((a, b) => a.lon - b.lon).map((s) => {
       const ps = inPeriod(allPairs.filter((p) => p.stationId === s.id), per);
@@ -275,6 +334,7 @@ export async function initReality(root) {
       renderTable(st, pairs);
     }
     renderMatrix(per);
+    renderComparison(per);
     renderStations(per);
   }
 
