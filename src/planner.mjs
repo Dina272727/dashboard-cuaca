@@ -879,6 +879,12 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       `);
     }
     jrnRefs.statusEl.innerHTML = statusParts.join('');
+    if (state.routeLoading || state.routeHoursLoading || state.routeHoursError) {
+      // Do not recommend a departure using empty or stale route samples.
+      jrnRefs.compareEl.replaceChildren();
+      jrnRefs.detailEl.replaceChildren();
+      return;
+    }
 
     // Fallback mode when route.json failed
     if (state.routeFallbackMode) {
