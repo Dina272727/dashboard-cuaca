@@ -7,6 +7,7 @@ import {
   buildColoredRouteSegments,
   createRouteMap,
   interpolateRouteAtTime,
+  pinSideFor,
   rainStyleFor
 } from '../src/route-map.mjs';
 import { journey, routeSamplePlaces } from '../src/journey.mjs';
@@ -95,12 +96,27 @@ function makeFakeLeaflet() {
       return { ...opts, __isDivIcon: true };
     },
     marker(latlng, opts) {
+      const classes = new Set();
+      const pinEl = {
+        classes,
+        classList: {
+          toggle(name, force) {
+            if (force) classes.add(name);
+            else classes.delete(name);
+          }
+        }
+      };
       const obj = {
         latlng,
         opts,
+        zIndexOffset: opts?.zIndexOffset ?? 0,
+        pinClasses: classes,
         addTo() { return this; },
         bindTooltip() { return this; },
         on() { return this; },
+        getElement() {
+          return { querySelector: () => pinEl };
+        },
         setLatLng(next) {
           obj.latlng = next;
           calls.vehicleSetLatLng.push(next);
@@ -110,7 +126,10 @@ function makeFakeLeaflet() {
           obj.opts.icon = nextIcon;
           return obj;
         },
-        setZIndexOffset() { return obj; }
+        setZIndexOffset(z) {
+          obj.zIndexOffset = z;
+          return obj;
+        }
       };
       calls.markers.push(obj);
       return obj;
@@ -238,6 +257,44 @@ describe('src/route-map.mjs — segmen warna hujan, interpolasi waktu tempuh, da
     assert.equal(ctrl.isPlaying(), true);
     ctrl.pause();
     assert.equal(ctrl.isPlaying(), false);
+    ctrl.destroy();
+  });
+
+  it('menjaga penempatan sisi pin dan menandai pin aktif/dilewati saat kendaraan melintasi seluruh segmen', () => {
+    assert.equal(pinSideFor(0, 8), 'left');
+    assert.equal(pinSideFor(1, 8), 'above');
+    assert.equal(pinSideFor(2, 8), 'below');
+    assert.equal(pinSideFor(7, 8), 'right');
+
+    const fakeL = makeFakeLeaflet();
+    const route = JSON.parse(fs.readFileSync(new URL('../data/route.json', import.meta.url), 'utf8'));
+    const places = routeSamplePlaces(route, 8);
+    const hours = places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 40 }));
+    const segments = journey(route, H13_UTC, hours, { maxSamples: 8 });
+
+    const ctrl = createRouteMap({}, { L: fakeL, reducedMotion: true });
+    ctrl.mount();
+    ctrl.setData(route, segments, { fit: true });
+
+    // 8 sample markers dibuat sebelum 1 vehicle marker
+    const sampleMarkers = fakeL.calls.markers.slice(0, 8);
+    const vehicleMarker = fakeL.calls.markers[8];
+    assert.equal(vehicleMarker.zIndexOffset, 1000);
+
+    // Di awal (t=0): pin 0 aktif & sedang dilewati kendaraan
+    assert.equal(sampleMarkers[0].pinClasses.has('pln-pin-active'), true);
+    assert.equal(sampleMarkers[0].pinClasses.has('pln-pin-passing'), true);
+    assert.equal(sampleMarkers[0].zIndexOffset, 650);
+    assert.equal(sampleMarkers[7].pinClasses.has('pln-pin-active'), false);
+
+    // Pindahkan kendaraan ke akhir rute (Braga): pin 7 aktif & passing, pin 0 nonaktif
+    ctrl.seek(route.durationS);
+    assert.equal(sampleMarkers[0].pinClasses.has('pln-pin-active'), false);
+    assert.equal(sampleMarkers[0].pinClasses.has('pln-pin-passing'), false);
+    assert.equal(sampleMarkers[7].pinClasses.has('pln-pin-active'), true);
+    assert.equal(sampleMarkers[7].pinClasses.has('pln-pin-passing'), true);
+    assert.equal(sampleMarkers[7].zIndexOffset, 650);
+
     ctrl.destroy();
   });
 });

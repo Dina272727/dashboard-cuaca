@@ -49,6 +49,7 @@
       <div class="tools">
         <button id="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Cari lokasi</button>
         <button id="locate" title="Lokasi saya" aria-label="Lokasi saya"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg></button>
+        <button id="share">Bagikan</button>
         <select id="scope" aria-label="Wilayah pemantauan"><option value="5">Pulau Jawa</option><option value="10">Indonesia</option></select>
       </div>
     </div>
@@ -68,8 +69,14 @@
         <button id="fit" aria-label="Lihat semua titik" title="Lihat semua titik"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg></button>
         <button id="expand" aria-label="Peta layar penuh" aria-pressed="false" title="Peta layar penuh"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button>
         <button id="scale" aria-label="Pengaturan dan keterangan lapisan"></button>
+        <button id="field-detail" hidden>Muat detail area</button>
+        <button id="map-locations">Lokasi</button>
         <div id="grid-status" role="status"></div>
-        <div id="map-detail" hidden><button id="pin-info"></button><button id="pin-close" aria-label="Tutup ringkasan"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <section id="map-detail" aria-label="Cuaca di titik pilihan" hidden>
+          <div class="probe-head"><strong id="probe-place"></strong><button id="pin-close" aria-label="Tutup ringkasan"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <p id="probe-reading"></p><dl id="probe-hours"></dl>
+          <button id="pin-info">Detail lokasi &amp; model</button>
+        </section>
         <div id="map-error" role="status"></div>
       </section>
     </div>
@@ -111,7 +118,7 @@
     <footer id="sumber" class="panel">
       <h2>Sumber &amp; metode</h2>
       <p>Langit menampilkan prakiraan di lokasi pilihan serta membandingkannya dengan data pengamatan historis di stasiun bandara. Evaluasi hanya mencakup suhu di stasiun yang memiliki pasangan data.</p>
-      <p>Warna peta memperkirakan kondisi di antara sampel model dengan interpolasi bilinear. Arah gerak angin berasal dari komponen timur dan utara. Efek hujan mengikuti jumlah hujan per jam. Pilih legenda untuk memeriksa cakupan. Angka pin menggunakan permintaan terpisah untuk koordinat masing-masing lokasi.</p>
+      <p>Warna peta memperkirakan kondisi di antara sampel model dengan interpolasi bilinear. Grid Indonesia memakai 144 titik berjarak sekitar 333 km, sedangkan grid Jawa memakai 78 titik berjarak sekitar 100 km. Peta mengambil titik lebih rapat ketika diperbesar. Pilih legenda untuk memeriksa cakupan. Angka pin menggunakan permintaan terpisah untuk koordinat masing-masing lokasi.</p>
       <p>Setiap pin mewakili satu titik model. Koordinat berdekatan dapat berbagi grid. Data kemarin juga berasal dari model. Nilai hujan mewakili satu jam sebelum waktu yang ditampilkan; pada Aktivitas dan Perjalanan, hujan dibaca untuk jam yang sedang dijalani. Tanda — berarti nilai tidak tersedia.</p>
       <p>Cuaca · <a href="https://open-meteo.com/en/docs">Open-Meteo — https://open-meteo.com/en/docs</a></p>
       <p>PM2.5 · <a href="https://open-meteo.com/en/docs/air-quality-api">CAMS melalui Open-Meteo — https://open-meteo.com/en/docs/air-quality-api</a> · grid global sekitar 45 km.</p>

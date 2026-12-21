@@ -39,6 +39,8 @@
 .rc .rc-facts dt { font: 600 1.2rem/1.2 var(--rc-mono); letter-spacing: -.03em; }
 .rc .rc-facts dd { margin: 2px 0 0; font-size: .8rem; line-height: 1.35; color: #c3cedb; }
 .rc .rc-score-foot { margin: 14px 0 0; font-size: .76rem; color: #9fb0c0; }
+.rc .rc-score-note { margin: 12px 0 0; font-size: .76rem; line-height: 1.45; color: #c3cedb; }
+.rc .rc-facts sup { color: var(--rc-sun); }
 
 /* Blok konten */
 .rc .rc-block-head { margin-bottom: 14px; }

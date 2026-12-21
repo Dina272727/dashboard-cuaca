@@ -1,6 +1,18 @@
 // Requested lattice, not the resolution of Open-Meteo's underlying model.
 // Index order is west to east, then north to south.
 export const javaGrid={west:104.7,north:-4.8,step:.9,cols:13,rows:6}
+export const indonesiaGrid={west:92.5,north:8.5,step:3,cols:18,rows:8}
+
+export function localGrid(zoom,{lat,lng},minimumZoom=6.5){
+  if(zoom<minimumZoom || lat<-11.5 || lat>6.5 || lng<94 || lng>141.5) return null
+  const step=zoom>=9?.25:zoom>=7.5?.5:.9
+  const nearest=n=>Math.round(n/(2*step))*2*step
+  return {
+    west:+(nearest(lng)-5*step).toFixed(3),
+    north:+(nearest(lat)+3*step).toFixed(3),
+    step,cols:11,rows:7
+  }
+}
 export function lattice({west,north,step,cols,rows}){
   return Array.from({length:cols*rows},(_,i)=>[
     +(west+step*(i%cols)).toFixed(4),+(north-step*Math.floor(i/cols)).toFixed(4)
@@ -10,6 +22,12 @@ const vars={tempC:'temperature_2m',rhPct:'relative_humidity_2m',rainPct:'precipi
   rainMm:'precipitation',windKmh:'wind_speed_10m',windDeg:'wind_direction_10m'}
 export async function fetchField(spec,request=fetch){
   const grid=lattice(spec)
+  const batches=[]
+  for(let i=0;i<grid.length;i+=78) batches.push(grid.slice(i,i+78))
+  return (await Promise.all(batches.map(points=>fetchBatch(points,request)))).flat()
+}
+
+async function fetchBatch(grid,request){
   const params=new URLSearchParams({
     longitude:grid.map(p=>p[0]).join(','),latitude:grid.map(p=>p[1]).join(','),
     hourly:Object.values(vars).join(','),cell_selection:'nearest',timeformat:'unixtime',

@@ -62,15 +62,24 @@ export function overview(pairs, stations) {
   };
 }
 
+const NUM_WORDS = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
+/** Judul halaman sesuai cakupan nyata: hanya suhu, hanya di bandara dengan pasangan sah. */
+export const heroTitle = (n) => `Seberapa akurat prakiraan suhu di ${n ? `${NUM_WORDS[n] ?? n} ` : ''}bandara?`;
+export const PRECISION_NOTE = 'Suhu METAR dicatat dalam bilangan bulat. Pembulatan ke derajat terdekat dapat menggeser angka hingga ±0,5 °C.';
+
 /** Kalimat ringkasan untuk pengguna awam. */
 export function summaryText(o, { city = (id) => id, days } = {}) {
   if (!o.all) return 'Belum ada pasangan prakiraan dan pengamatan yang sah untuk periode ini.';
   const parts = [
     `${days ? `Dalam ${days} hari arsip, p` : 'P'}rakiraan suhu yang dibuat sehari sebelumnya rata-rata meleset ${fmt(o.all.mae, 1)} °C dari suhu yang tercatat di ${o.stations} bandara.`,
     Math.abs(o.all.bias) < 0.05
-      ? 'Prakiraan tidak condong terlalu panas atau terlalu dingin.'
-      : `Prakiraan cenderung terlalu ${o.all.bias < 0 ? 'dingin' : 'panas'}${o.worstHour ? `, paling jauh sekitar pukul ${hh(o.worstHour.hour)} waktu setempat (rata-rata selisih ${fmt(o.worstHour.mae)} °C)` : ''}.`,
+      ? 'Secara keseluruhan prakiraan tidak condong terlalu panas atau terlalu dingin.'
+      : `Secara keseluruhan prakiraan cenderung terlalu ${o.all.bias < 0 ? 'dingin' : 'panas'} (rata-rata ${fmt(Math.abs(o.all.bias))} °C).`,
   ];
+  // Jam terburuk dipilih menurut MAE; arahnya dibaca dari bias jam itu sendiri, bukan bias seluruh periode.
+  if (o.worstHour) {
+    parts.push(`Selisih terbesar sekitar pukul ${hh(o.worstHour.hour)} waktu setempat (rata-rata ${fmt(o.worstHour.mae)} °C); pada jam itu prakiraan rata-rata ${lean(o.worstHour.bias)}.`);
+  }
   const r = o.ranking;
   if (r.length >= 2) {
     parts.push(`Pada ${r[0].n} jam yang sama, ${city(r[0].id)} paling dekat dengan kenyataan (${fmt(r[0].mae, 2)} °C), sedangkan ${city(r.at(-1).id)} paling jauh (${fmt(r.at(-1).mae, 2)} °C).`);
@@ -87,7 +96,8 @@ export async function initReality(root) {
     link.dataset.rcCss = '';
     document.head.append(link);
   }
-  const title = '<h1 class="rc-h1">Seberapa akurat prakiraan cuaca kita?</h1>';
+  const h1 = (n) => `<h1 class="rc-h1">${esc(heroTitle(n))}</h1>`;
+  const title = h1();
   root.innerHTML = `<header class="rc-hero">${title}<p class="rc-lede">Memuat evaluasi prakiraan…</p></header>`;
 
   let data;
@@ -125,7 +135,7 @@ export async function initReality(root) {
   <header class="rc-hero">
     <div class="rc-hero-text">
       <p class="rc-eyebrow">Evaluasi prakiraan · arsip historis</p>
-      ${title}
+      ${h1(usable.length)}
       <p class="rc-lede" data-rc="summary"></p>
       <div class="rc-hero-actions">
         <div class="rc-seg" role="group" aria-label="Periode evaluasi">
@@ -413,10 +423,11 @@ export async function initReality(root) {
         <div class="rc-bars-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
       </figure>` : ''}
       <dl class="rc-facts">
-        <div><dt>${fmt(o.all.withinPct, 0)}%</dt><dd>jam tepat dalam ±${fmt(TOLERANCE_C, 0)} °C</dd></div>
+        <div><dt>${fmt(o.all.withinPct, 0)}%</dt><dd>jam tepat dalam ±${fmt(TOLERANCE_C, 0)} °C<sup aria-hidden="true">*</sup></dd></div>
         <div><dt>${signed(o.all.bias)} °C</dt><dd>${o.all.bias < 0 ? 'cenderung terlalu dingin' : o.all.bias > 0 ? 'cenderung terlalu panas' : 'tidak condong'}</dd></div>
         <div><dt>${new Intl.NumberFormat('id-ID').format(o.all.n)}</dt><dd>jam dicocokkan di ${o.stations} bandara</dd></div>
       </dl>
+      <p class="rc-score-note"><span aria-hidden="true">* </span>${PRECISION_NOTE} Pengamatan di sekitar batas ±${fmt(TOLERANCE_C, 0)} °C bisa jatuh ke dalam atau ke luar toleransi karena pembulatan.</p>
       <p class="rc-score-foot">Data historis, diolah ${esc(fmtTime(data.fetchedUtc, 'Asia/Jakarta', { year: 'numeric' }))} WIB.</p>`
       : '<p class="rc-warn">Belum ada pasangan sah pada periode ini.</p>';
   }
@@ -440,7 +451,7 @@ export async function initReality(root) {
       <div class="rc-card"><span>Rata-rata selisih (MAE)</span><strong>${fmt(m.mae, 2)} °C</strong><small>besar selisih tanpa melihat arah</small></div>
       <div class="rc-card"><span>Kecenderungan (bias)</span><strong>${signed(m.bias, 2)} °C</strong><small>${m.bias < 0 ? 'prakiraan cenderung terlalu dingin' : m.bias > 0 ? 'prakiraan cenderung terlalu panas' : 'tanpa kecenderungan'}</small></div>
       <div class="rc-card"><span>RMSE</span><strong>${fmt(m.rmse, 2)} °C</strong><small>lebih peka pada selisih besar</small></div>
-      <div class="rc-card"><span>Tepat dalam ±${fmt(TOLERANCE_C, 0)} °C</span><strong>${fmt(m.withinPct, 0)}%</strong><small>dari ${m.n} pasangan</small></div>` : '';
+      <div class="rc-card"><span>Tepat dalam ±${fmt(TOLERANCE_C, 0)} °C</span><strong>${fmt(m.withinPct, 0)}%</strong><small>dari ${m.n} pasangan · METAR dibulatkan hingga ±0,5 °C</small></div>` : '';
     $('figure').hidden = !ok;
 
     if (ok) {

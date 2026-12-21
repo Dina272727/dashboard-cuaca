@@ -8,18 +8,20 @@
 
 Navigasi tetap di atas layar. Pilihan lokasi dan waktu bertahan saat berpindah halaman dalam tab yang sama. Setiap halaman bisa dibuka langsung lewat alamatnya.
 
-- **Jelajah** (`#jelajah`) menampilkan peta lima kota Jawa atau sepuluh kota Indonesia. Cari lokasi atau klik peta untuk menambah satu titik. Ketuk pin untuk ringkasan. Gunakan tombol layar penuh dan penggeser waktu dari kemarin sampai lusa. Putar pada 1×, 3× atau 6×. Tekan Esc untuk keluar dari layar penuh.
+- **Jelajah** (`#jelajah`) menampilkan gradasi cuaca dan lima kota Jawa atau sepuluh kota Indonesia. Ketuk kelompok pin untuk memperbesar, atau buka tombol **lokasi** untuk melihat semua angka. Ketuk peta atau pin untuk membuka ringkasan titik dan suhu tiga jam berikutnya. Tombol **Bagikan** menyiapkan tautan berisi wilayah, lapisan, dan jam absolut. Koordinat titik tambahan hanya disertakan jika dipilih secara eksplisit.
 - **Bandingkan** (`#bandingkan`) memperlihatkan selisih dua sampai empat kota terhadap kota nomor satu. Area berwarna, minimum, maksimum dan rata-rata pada grafik garis mengikuti kota acuan. Grafik batang mulai dari nol dan menunjukkan rata-rata lintas kota pada jam terpilih. Angka di tengah donat menghitung jam pada rentang PM2.5 dominan atau pilihan pengguna. Klik temuan untuk menyorot buktinya.
-- **Aktivitas** (`#aktivitas`) mengurutkan pilihan waktu berdasarkan aktivitas, durasi dan kondisi prakiraan. Buka kriteria untuk memeriksa alasan di balik skor.
+- **Aktivitas** (`#aktivitas`) mengurutkan pilihan waktu berdasarkan aktivitas, durasi dan kondisi prakiraan. Kartu mengutamakan alasan pengurangan skor. Ketuk **Lihat di peta** untuk membuka kondisi di awal waktu yang direkomendasikan.
 - **Perjalanan** (`#perjalanan`) membandingkan tiga waktu berangkat pada rute tetap Telkom University–Jalan Braga. Warna segmen dan delapan pin mewakili peluang hujan saat melewati titik tersebut. Gunakan Putar atau geser posisi kendaraan. Durasi mengikuti rute statis tanpa data lalu lintas langsung.
 - **Evaluasi** (`#evaluasi`) membandingkan prakiraan suhu 24 jam dengan METAR di enam bandara selama 7 atau 30 hari. Ringkasan menampilkan rata-rata galat absolut (MAE), bias dan profil per jam. Peta mengurutkan MAE pada jam UTC yang sama di semua stasiun yang memenuhi syarat. Diperlukan minimal 24 pasangan dari tiga tanggal UTC. MAE yang sama setelah pembulatan dua desimal mendapat peringkat sama. Klik pin untuk melihat grafik, pasangan data dan matriks jam lokal. Metrik detail memakai seluruh pasangan valid stasiun.
 - **Tentang** (`#sumber`) memuat metode, tautan sumber dan nama anggota.
 
 ### Membaca warna peta
 
-Angka pada pin berasal dari prakiraan model untuk koordinat yang diminta. Warna di antaranya diinterpolasi dari 78 sampel di sekitar Jawa (13 × 6 dengan jarak 0,9° atau sekitar 100 km). Warna dapat berbeda dari pin, terutama di pegunungan dan pesisir. Jarak sampel bukan ukuran ketelitian model. Di luar cakupan atau saat sampel gagal dimuat, gunakan pin dan daftar lokasi. PM2.5 hanya tersedia per titik.
+Angka pada pin berasal dari prakiraan model untuk koordinat yang diminta. Grid Indonesia memakai 144 titik dengan jarak 3° atau sekitar 333 km. Grid Jawa memakai 78 titik dengan jarak sekitar 100 km. Warna di antaranya hasil interpolasi dan dapat berbeda dari angka pin, terutama di pegunungan dan pesisir. Jarak sampel menunjukkan kepadatan titik yang diminta. PM2.5 tersedia per titik.
 
-Ketuk legenda untuk mengatur warna dan animasi. Pada zoom 5 atau lebih, pilih **Muat grid di tengah peta** untuk mengambil 77 sampel di sekitar tampilan dalam wilayah Indonesia. Jarak sampel mengikuti zoom (0,9°, 0,5° atau 0,25°). Setiap pemuatan area meminta satu kelompok koordinat untuk empat hari. Menggeser jam dan mengganti lapisan memakai kembali data tersebut.
+Ketuk legenda untuk mengatur warna dan animasi. Peta mengambil hingga 77 sampel yang lebih rapat di sekitar tampilan saat diperbesar. Tombol **Muat detail area** juga tersedia mulai tingkat zoom 5. Jarak sampel mengikuti zoom (0,9°, 0,5° atau 0,25°). Saat berpindah wilayah, grid kembali ke cakupan Jawa atau Indonesia. Data area dipakai kembali untuk jam dan lapisan yang berbeda selama masih berlaku di tab tersebut.
+
+Tautan berbagi membawa jam yang dipilih. Jika jam sudah di luar rentang prakiraan yang tersedia saat penerima membuka tautan, halaman menampilkan pemberitahuan dan memakai jam saat ini.
 
 Partikel menunjukkan arah tujuan angin dengan kecepatan relatif. Efek hujan mengikuti jumlah hujan per jam. Kartu langit menyesuaikan cuaca dan waktu setempat. Preferensi pengurangan gerak perangkat menonaktifkan animasi dekoratif. Simulasi perjalanan dan putaran jam dimulai atas perintah pengguna.
 

@@ -89,6 +89,68 @@ function fmtDateTime(utcMs, zone) {
   return `${fmtDayShort(utcMs, zone)}, ${fmtHourMin(utcMs, zone)} ${zoneShortLabel(zone)}`;
 }
 
+export function prioritizeWindowReasons(win, maxCount = 3) {
+  const limit = Math.max(1, Math.floor(Number(maxCount) || 3));
+  const breakdown = Array.isArray(win?.breakdown) ? win.breakdown : [];
+  if (breakdown.length === 0) {
+    return (Array.isArray(win?.reasons) ? win.reasons : [])
+      .slice(0, limit)
+      .map((text) => ({ text, penalty: false, key: null }));
+  }
+
+  const penalties = [];
+  const fulfilled = [];
+
+  for (const b of breakdown) {
+    if (b.missingHours > 0) {
+      penalties.push({
+        key: b.key,
+        penalty: true,
+        text: `${b.label}: data kosong di ${b.missingHours}/${b.totalHours} jam`
+      });
+    } else if (!b.passed) {
+      const validVals = Array.isArray(b.values) ? b.values.filter((v) => v !== null && v !== undefined) : [];
+      const valText =
+        validVals.length > 0
+          ? validVals
+              .map((v) =>
+                b.key === 'daylight'
+                  ? `${String(v).padStart(2, '0')}.00`
+                  : `${fmtNum(v, 1)}${b.unit && b.unit !== 'jam lokal' ? (b.unit === '%' ? '%' : ` ${b.unit}`) : ''}`
+              )
+              .join(', ')
+          : '';
+      const detail = valText ? `${b.label} ${valText}` : b.label;
+      penalties.push({
+        key: b.key,
+        penalty: true,
+        text: `${detail} belum memenuhi ${b.ruleText} (${b.matchedHours}/${b.totalHours} jam)`
+      });
+    } else {
+      fulfilled.push({
+        key: b.key,
+        penalty: false,
+        text: `${b.label} memenuhi ${b.ruleText} (${b.matchedHours}/${b.totalHours} jam)`
+      });
+    }
+  }
+
+  return [...penalties, ...fulfilled].slice(0, limit);
+}
+
+export function dispatchShowWeather(target, placeId, atUtc) {
+  if (!target || typeof target.dispatchEvent !== 'function') return false;
+  if (typeof placeId !== 'string' || !placeId.trim() || !isFiniteNum(atUtc)) return false;
+  const EventCtor = typeof CustomEvent === 'function' ? CustomEvent : null;
+  if (!EventCtor) return false;
+  target.dispatchEvent(
+    new EventCtor('langit:show-weather', {
+      detail: { placeId: placeId.trim(), atUtc: Math.round(atUtc) }
+    })
+  );
+  return true;
+}
+
 function isElementVisible(el) {
   if (!el) return false;
   if (el.hidden === true) return false;
@@ -288,6 +350,10 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
   let jrnRefs = null;
   let routeMap = null;
   let visibilityObserver = null;
+
+  function getEventTarget() {
+    return options.eventTarget || (typeof window !== 'undefined' ? window : null);
+  }
 
   function activePlaceAndZone() {
     const place =
@@ -525,13 +591,16 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       })
       .join('');
 
+    const prioritizedReasons = prioritizeWindowReasons(win, isTop ? 4 : 3);
+    const rangeLabel = fmtWindowRange(win.startUtc, win.endUtc, zone);
+
     return `
       <article class="pln-window-card${isTop ? ' pln-window-top' : ''}">
         <div class="pln-window-head">
           <span class="pln-rank-badge">${rankText}</span>
           <div class="pln-score-num">${fmtNum(win.score, 1)} <span>/ 100</span></div>
         </div>
-        <h3 class="pln-window-time">${escapeHtml(fmtWindowRange(win.startUtc, win.endUtc, zone))}</h3>
+        <h3 class="pln-window-time">${escapeHtml(rangeLabel)}</h3>
         <div class="pln-score-bar" role="progressbar" aria-valuenow="${Math.round(win.score)}" aria-valuemin="0" aria-valuemax="100" aria-label="Skor kecocokan ${fmtNum(win.score, 1)} dari 100">
           <div class="pln-score-fill" style="width:${Math.max(0, Math.min(100, win.score))}%"></div>
         </div>
@@ -539,8 +608,20 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           ${chips.map((c) => `<span class="pln-metric-chip">${escapeHtml(c)}</span>`).join('')}
         </div>
         <ul class="pln-reasons-list">
-          ${win.reasons.slice(0, isTop ? 4 : 3).map((r) => `<li>${escapeHtml(r)}</li>`).join('')}
+          ${prioritizedReasons
+            .map((r) => `<li class="${r.penalty ? 'pln-reason-penalty' : ''}">${escapeHtml(r.text)}</li>`)
+            .join('')}
         </ul>
+        <div class="pln-window-actions">
+          <button
+            type="button"
+            class="pln-btn-map-jump"
+            data-act-show-map
+            data-place-id="${escapeHtml(win.placeId)}"
+            data-at-utc="${win.startUtc}"
+            aria-label="Lihat cuaca ${escapeHtml(rangeLabel)} di peta"
+          >Lihat di peta ↗</button>
+        </div>
         <details class="pln-details">
           <summary>Rincian perhitungan skor (hitung ulang)</summary>
           <div class="pln-table-wrap">
@@ -666,6 +747,12 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
         </div>
         ${comparisonHtml}
       `;
+
+      actRefs.resultsEl.querySelectorAll('button[data-act-show-map]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dispatchShowWeather(getEventTarget(), btn.dataset.placeId, Number(btn.dataset.atUtc));
+        });
+      });
     }
 
     const sampleHour = placeHours[0];
@@ -1163,16 +1250,17 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       state.selectedOptionIdx = 0;
     }
 
-    // Comparison cards (+0h, +1h, +2h) with visual rain mini-strips
+    // Comparison cards (+0h, +1h, +2h) with visual rain mini-strips (compact 3-col on mobile)
     const cardsHtml = comparison.options
       .map((opt, idx) => {
         const isSelected = idx === state.selectedOptionIdx;
+        const shortLabel = opt.offsetHours === 0 ? 'Pilihan' : `+${opt.offsetHours} jam`;
         const badge = opt.isBest
-          ? '<span class="pln-pill pln-pill-sun">Pilihan terbaik</span>'
+          ? '<span class="pln-pill pln-pill-sun"><span class="pln-opt-full">Pilihan terbaik</span><span class="pln-opt-short">Terbaik</span></span>'
           : !opt.complete
-            ? '<span class="pln-pill pln-pill-danger">Tidak lengkap</span>'
-            : '<span class="pln-pill">Lengkap</span>';
-        const peakText = isFiniteNum(opt.peakRainPct) ? `${fmtNum(opt.peakRainPct, 0)}%` : 'Tidak tersedia';
+            ? '<span class="pln-pill pln-pill-danger"><span class="pln-opt-full">Tidak lengkap</span><span class="pln-opt-short">Kurang</span></span>'
+            : '<span class="pln-pill"><span class="pln-opt-full">Lengkap</span><span class="pln-opt-short">OK</span></span>';
+        const peakText = isFiniteNum(opt.peakRainPct) ? `${fmtNum(opt.peakRainPct, 0)}%` : '—';
         const mmText = isFiniteNum(opt.peakRainMm) ? `${fmtNum(opt.peakRainMm, 1)} mm` : '—';
         const shiftText = opt.crossesHourBoundary ? ' · Lintas jam' : '';
         const miniBars = opt.segments
@@ -1185,16 +1273,16 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
         return `
           <button type="button" class="pln-option-card${opt.isBest ? ' pln-option-best' : ''}" data-jrn-opt="${idx}" aria-pressed="${isSelected ? 'true' : 'false'}">
             <div class="pln-option-top">
-              <span class="pln-option-label">${escapeHtml(opt.label)}</span>
+              <span class="pln-option-label"><span class="pln-opt-full">${escapeHtml(opt.label)}</span><span class="pln-opt-short">${escapeHtml(shortLabel)}</span></span>
               ${badge}
             </div>
-            <div class="pln-option-time pln-mono">${escapeHtml(fmtHourMin(opt.departureUtc, zone))} → ${escapeHtml(fmtHourMin(opt.arrivalEndUtc, zone))} ${zoneShortLabel(zone)}</div>
+            <div class="pln-option-time pln-mono"><span class="pln-opt-full">${escapeHtml(fmtHourMin(opt.departureUtc, zone))} → ${escapeHtml(fmtHourMin(opt.arrivalEndUtc, zone))} ${zoneShortLabel(zone)}</span><span class="pln-opt-short">${escapeHtml(fmtHourMin(opt.departureUtc, zone))}</span></div>
             <div class="pln-option-peak-row">
               <div class="pln-option-peak pln-mono">${escapeHtml(peakText)}</div>
-              <span class="pln-option-peak-cap">peluang maks</span>
+              <span class="pln-option-peak-cap">maks</span>
             </div>
             <div class="pln-mini-strip" aria-hidden="true">${miniBars}</div>
-            <div class="pln-option-meta">Curah maks ${escapeHtml(mmText)} · ${opt.validSamples}/${opt.totalSamples} titik${escapeHtml(shiftText)}</div>
+            <div class="pln-option-meta"><span class="pln-opt-full">Curah maks ${escapeHtml(mmText)} · ${opt.validSamples}/${opt.totalSamples} titik${escapeHtml(shiftText)}</span><span class="pln-opt-short">${opt.validSamples}/${opt.totalSamples} titik</span></div>
           </button>
         `;
       })
@@ -1202,9 +1290,12 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
 
     jrnRefs.compareEl.innerHTML = `
       <div class="pln-compare-grid" role="group" aria-label="Perbandingan 3 waktu keberangkatan">${cardsHtml}</div>
-      <div class="pln-callout${comparison.bestOption ? '' : ' pln-callout-warn'}">
-        <p class="pln-callout-title">${escapeHtml(comparison.summaryNote)}</p>
-        <p>${escapeHtml(JOURNEY_METHODOLOGY_NOTE)}</p>
+      <div class="pln-callout pln-compare-summary${comparison.bestOption ? '' : ' pln-callout-warn'}">
+        <div class="pln-compare-summary-body">
+          <p class="pln-callout-title">${escapeHtml(comparison.summaryNote)}</p>
+          <p class="pln-compare-method">${escapeHtml(JOURNEY_METHODOLOGY_NOTE)}</p>
+        </div>
+        <button type="button" class="pln-btn-jump-sim" data-jrn-jump-sim>Ke simulasi peta ↓</button>
       </div>
     `;
 
@@ -1218,6 +1309,21 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
         }
       });
     });
+
+    const jumpSimBtn = jrnRefs.compareEl.querySelector('[data-jrn-jump-sim]');
+    if (jumpSimBtn) {
+      jumpSimBtn.addEventListener('click', () => {
+        if (!jrnRefs.stageEl || jrnRefs.stageEl.hidden) return;
+        const reduced =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (typeof jrnRefs.stageEl.scrollIntoView === 'function') {
+          jrnRefs.stageEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+        jrnRefs.playBtn?.focus?.({ preventScroll: true });
+      });
+    }
 
     const activeOpt = comparison.options[state.selectedOptionIdx] || comparison.options[0];
     state.activeDepartureUtc = activeOpt.departureUtc;

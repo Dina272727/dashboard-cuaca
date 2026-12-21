@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {lattice,sample,frame,windVector,fetchField} from '../src/field.mjs'
+import {indonesiaGrid,localGrid,lattice,sample,frame,windVector,fetchField} from '../src/field.mjs'
 
 const spec={west:105,north:-5,step:1,cols:2,rows:2}
 test('grid timur dan selatan, interpolasi bilinear tanpa menebak lokasi di luar cakupan',()=>{
@@ -30,4 +30,30 @@ test('tolak batch yang jumlah atau posisi titiknya keliru',async()=>{
   await assert.rejects(fetchField(spec,bad))
   const swapped=async()=>({ok:true,json:async()=>lattice(spec).reverse().map(([longitude,latitude])=>({longitude,latitude,hourly:{time:[0]}}))})
   await assert.rejects(fetchField(spec,swapped))
+})
+test('grid nasional mencakup batas peta Indonesia dengan dua permintaan terurut',async()=>{
+  const counts=[]
+  const rows=await fetchField(indonesiaGrid,async url=>{
+    const params=new URL(url).searchParams
+    const latitude=params.get('latitude').split(',').map(Number)
+    const longitude=params.get('longitude').split(',').map(Number)
+    counts.push(latitude.length)
+    return {ok:true,json:async()=>latitude.map((lat,i)=>({
+      latitude:lat,longitude:longitude[i],hourly:{time:[0]}
+    }))}
+  })
+  assert.deepEqual(counts,[78,66])
+  assert.deepEqual(rows.map(r=>[r.longitude,r.latitude]),lattice(indonesiaGrid))
+  for(const [lon,lat] of [[94,6.5],[141.5,-11.5], [119.43,-5.15]]){
+    assert.equal(sample(indonesiaGrid,rows.map(()=>28),lon,lat),28)
+  }
+})
+test('zoom regional mengambil grid lebih rapat tanpa memuat lagi setelah geser kecil',()=>{
+  const center={lat:-5.15,lng:119.43}
+  assert.equal(localGrid(4,center),null)
+  assert.equal(localGrid(7,center).step,.9)
+  assert.equal(localGrid(8,center).step,.5)
+  assert.equal(localGrid(9,center).step,.25)
+  assert.deepEqual(localGrid(8,center),localGrid(8,{lat:-5.18,lng:119.45}))
+  assert.equal(localGrid(8,{lat:-40,lng:125}),null)
 })

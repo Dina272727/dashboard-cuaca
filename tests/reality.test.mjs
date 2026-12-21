@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { overview, summaryText } from '../src/reality.mjs';
+import { overview, summaryText, heroTitle, PRECISION_NOTE } from '../src/reality.mjs';
 
 const H = 3600e3;
 const T0 = Date.UTC(2026, 11, 14, 0); // 07.00 WIB, 08.00 WITA
@@ -44,4 +44,19 @@ test('summaryText: kalimat memuat angka, arah bias dan stasiun terbaik/terjauh',
   assert.match(s, /terlalu dingin/);
   assert.match(s, /07\.00 waktu setempat/);
   assert.match(s, /Semarang.*Makassar/);
+});
+
+test('summaryText: arah bias jam terburuk disebut terpisah dari bias seluruh periode (E2)', () => {
+  const o = { all: { mae: 1, bias: -1, n: 50 }, stations: 2, ranking: [], worstHour: { hour: 13, mae: 2, bias: 1.5, n: 10 } };
+  const s = summaryText(o);
+  assert.match(s, /Secara keseluruhan prakiraan cenderung terlalu dingin \(rata-rata 1,0 °C\)\./);
+  assert.match(s, /Selisih terbesar sekitar pukul 13\.00 waktu setempat \(rata-rata 2,0 °C\); pada jam itu prakiraan rata-rata 1,5 °C terlalu panas\./);
+});
+
+test('heroTitle dan catatan presisi METAR (E1, E3)', () => {
+  assert.equal(heroTitle(6), 'Seberapa akurat prakiraan suhu di enam bandara?');
+  assert.equal(heroTitle(), 'Seberapa akurat prakiraan suhu di bandara?');
+  assert.equal(heroTitle(12), 'Seberapa akurat prakiraan suhu di 12 bandara?');
+  assert.match(PRECISION_NOTE, /bilangan bulat/);
+  assert.match(PRECISION_NOTE, /±0,5 °C/);
 });

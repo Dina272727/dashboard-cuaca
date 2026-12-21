@@ -114,3 +114,15 @@ test('headline membuang awalan jam dan mengawali dengan huruf kapital', () => {
     'Peluang hujan di Jakarta 27,0 poin persen lebih tinggi.');
   assert.equal(headline('Jakarta lebih hangat.'), 'Jakarta lebih hangat.');
 });
+
+import { nextSelection } from '../src/charts.mjs';
+
+test('nextSelection: lokasi aktif selalu acuan nomor 1, juga bila sudah terpilih', () => {
+  const ids = ['bdg', 'jkt', 'sby', 'ygy', 'smg'];
+  assert.deepEqual(nextSelection(['sby', 'bdg', 'jkt'], 'bdg', ids), ['bdg', 'sby', 'jkt'], 'sudah terpilih dipindah ke depan');
+  assert.deepEqual(nextSelection(['sby', 'jkt'], 'bdg', ids), ['bdg', 'sby', 'jkt'], 'belum terpilih ditambahkan di depan');
+  assert.deepEqual(nextSelection(['sby', 'jkt', 'ygy', 'smg'], 'bdg', ids), ['bdg', 'sby', 'jkt', 'ygy'], 'tetap maksimal empat');
+  assert.deepEqual(nextSelection([], 'sby', ids), ['sby', 'bdg', 'jkt'], 'awal: aktif ditambah dua lokasi pertama');
+  assert.deepEqual(nextSelection(['bdg', 'hilang'], 'bdg', ids), ['bdg', 'jkt', 'sby'], 'lokasi tak dikenal dibuang lalu dilengkapi');
+  assert.deepEqual(nextSelection(['bdg', 'jkt'], 'tidak-ada', ids), ['bdg', 'jkt'], 'lokasi aktif tak dikenal tidak mengubah pilihan');
+});

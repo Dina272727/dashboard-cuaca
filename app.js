@@ -3,12 +3,17 @@ import {HOUR,dayHours,local,clock,dateLabel,zoneLabel} from './src/time.mjs'
 import {initMap,layers,mapPoints} from './src/map.mjs'
 import {cities,campus,searchPlaces} from './src/places.mjs'
 import {themeFor,art} from './src/ambient.mjs'
+import {pointAt,readWeatherLink,weatherLink} from './src/weather-link.mjs'
 
 const $=s=>document.querySelector(s)
 const currentHour=()=>Math.floor(Date.now()/HOUR)*HOUR
 const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('id-ID',{maximumFractionDigits:d}):'—'
-const view={placeId:'bandung',atUtc:currentHour(),layer:'tempC',speed:1,playing:false}
-let places=cities.slice(0,5), hours=[], timer, day=[], lastStrip, updateCharts, updatePlanner
+const known=[campus,...cities]
+const linked=readWeatherLink(location.href,known,layers)
+const view={placeId:linked.place?.id??'bandung',atUtc:currentHour(),layer:linked.layer,scope:linked.scope,speed:1,playing:false}
+let places=cities.slice(0,view.scope), hours=[], timer, day=[], lastStrip, updateCharts, updatePlanner
+if(linked.place && !places.some(p=>p.id===linked.place.id)) places.push(linked.place)
+let linkedHour=linked.atUtc
 const active=()=>places.find(p=>p.id===view.placeId)
 const rowAt=t=>selectHour(hours,view.placeId,t)
 const hourLabel=(t,zone)=>clock(t,zone)+' '+zoneLabel(t,zone)
@@ -48,7 +53,7 @@ function choose(id,fromMap=false) {
   if(loading && hours.length) {
     latest(Promise.resolve())
     loading=false
-    $('#scope').value=places.some(p=>p.id==='medan')?'10':'5'
+    $('#scope').value=String(view.scope)
     status()
   }
   stop()
@@ -142,10 +147,24 @@ function render(refit=false) {
   timeline(zone)
   map??=initMap($('#map'),id=>choose(id,true),addPoint)
   map(places,hours,view,refit)
-  $('#map-detail').hidden=!pinOpen
-  if(pinOpen) $('#pin-info').textContent=active().name+' · '+fmt(h?.[view.layer])+' '+layers[view.layer][1]+' · '+hourLabel(t,zone)+' ↗'
+  renderProbe(h)
   $('#list div').replaceChildren(...mapPoints(places,hours,view).map(p=>
     button(p.name+' · '+fmt(p.value)+' '+p.unit+' · '+hourLabel(t,p.zone),()=>choose(p.id))))
+}
+function renderProbe(h){
+  $('#map-detail').hidden=!pinOpen
+  if(!pinOpen) return
+  const p=active(),t=view.atUtc
+  $('#probe-place').textContent=p.name
+  $('#probe-reading').textContent=hourLabel(t,p.zone)+' · '+themeFor(h).label+' · '+fmt(h?.tempC)+' °C · Hujan '+fmt(h?.rainPct)+'%'
+  const items=hours.filter(r=>r.placeId===p.id && r.validUtc>t && r.validUtc<=t+3*HOUR)
+  $('#probe-hours').replaceChildren(...items.map(r=>{
+    const item=document.createElement('div'),label=document.createElement('dt'),data=document.createElement('dd')
+    label.textContent=clock(r.validUtc,p.zone)
+    data.textContent=fmt(r.tempC)+' °C'
+    item.append(label,data)
+    return item
+  }))
 }
 let contextKey=''
 function renderContext(zone,t){
@@ -167,22 +186,27 @@ function renderContext(zone,t){
   $('#page-hour').value=String(t)
 }
 let pending,loading=false
-async function refresh(next=places,id=view.placeId,refit=false) {
+async function refresh(next=places,id=view.placeId,refit=false,scope=view.scope) {
   stop()
   loading=true
-  pending=()=>refresh(next,id,refit)
+  pending=()=>refresh(next,id,refit,scope)
   status('Memuat prakiraan untuk '+next.find(p=>p.id===id).name+'…')
   const rows=await latest(loadHours(next).catch(()=>null))
   if(rows===undefined) return
   loading=false
   if(!rows){
-    $('#scope').value=places.some(p=>p.id==='medan')?'10':'5'
+    $('#scope').value=String(view.scope)
     status('Data baru gagal dimuat. '+(hours.length?'Masih menampilkan '+active().name+' dari pemuatan terakhir.':'Periksa koneksi Anda.'),true)
     return
   }
   places=next.map(p=>({...p,zone:rows.find(r=>r.placeId===p.id)?.zone||p.zone}))
   hours=rows
+  view.scope=scope
+  $('#scope').value=String(scope)
   if(refit || !places.some(p=>p.id===view.placeId) || id!==next[0].id) view.placeId=id
+  const expired=linkedHour!==null && !rowAt(linkedHour)
+  if(linkedHour!==null && !expired) view.atUtc=linkedHour
+  linkedHour=null
   if(!rowAt(view.atUtc)) view.atUtc=currentHour()
   $('#city').replaceChildren(...places.map(p=>new Option(p.name,p.id)))
   lastStrip=null
@@ -190,7 +214,10 @@ async function refresh(next=places,id=view.placeId,refit=false) {
     const h=selectHour(hours,p.id,view.atUtc)
     return h?.tempC==null || h?.pm25==null
   })
-  status(incomplete?'Sebagian data belum tersedia. Nilai yang hilang ditandai —.':'',incomplete)
+  status([
+    expired?'Jam dalam tautan berada di luar data yang tersedia. Menampilkan jam saat ini.':'',
+    incomplete?'Sebagian data belum tersedia. Nilai yang hilang ditandai —.':''
+  ].filter(Boolean).join(' '),incomplete)
   pending=()=>refresh()
   render(refit)
 }
@@ -198,17 +225,16 @@ async function refresh(next=places,id=view.placeId,refit=false) {
 function addPlace(p){
   $('#modal').close()
   pinOpen=true
-  if(places.some(q=>q.id===p.id)) return choose(p.id)
-  refresh([...cities.slice(0,+$('#scope').value),p],p.id)
+  if(places.some(q=>q.id===p.id)) return choose(p.id,true)
+  refresh([...cities.slice(0,view.scope),p],p.id)
 }
 function addPoint(lat,lon) {
-  if(lat < -11.5 || lat>6.5 || lon<94 || lon>141.5){
+  const p=pointAt(lat,lon)
+  if(!p){
     status('Pilih titik di sekitar Indonesia.')
     return
   }
-  lat=+lat.toFixed(4)
-  lon=+lon.toFixed(4)
-  addPlace({id:'pin'+lat+','+lon,name:'Titik pilihan',lat,lon,zone:'Asia/Jakarta'})
+  addPlace(p)
 }
 function modal(title,body) {
   stop()
@@ -258,6 +284,42 @@ $('#locate').onclick=()=>{
       ()=>status('Lokasi tidak tersedia. Gunakan pencarian atau pilih titik di peta.'),{timeout:10000})
   }))
 }
+$('#share').onclick=()=>{
+  const place=active()
+  const saved=known.some(p=>p.id===place.id)
+  modal('Bagikan tampilan cuaca',`<div class="field-settings">
+    ${saved?'':'<label><input id="share-point" type="checkbox"> Sertakan koordinat titik pilihan</label><p>Tanpa koordinat, tautan membuka Bandung pada jam dan lapisan yang sama.</p>'}
+    <label for="share-url">Tautan peta</label><input id="share-url" type="url" readonly>
+    <button id="copy-share">Salin tautan</button><p id="share-status" role="status"></p>
+  </div>`)
+  const url=$('#share-url'), feedback=$('#share-status')
+  function showLink(){
+    url.value=weatherLink(location.href,place,view,known,$('#share-point')?.checked)
+    feedback.textContent=''
+  }
+  $('#share-point')?.addEventListener('change',showLink)
+  $('#copy-share').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(url.value)
+      feedback.textContent='Tautan disalin.'
+    }catch{
+      url.focus()
+      url.select()
+      feedback.textContent='Salin tautan dari kolom ini.'
+    }
+  }
+  showLink()
+}
+$('#map-locations').onclick=()=>{
+  modal('Lokasi pada peta','<div class="map-location-list"></div>')
+  const list=$('#content .map-location-list')
+  for(const p of mapPoints(places,hours,view)){
+    list.append(button(p.name+' · '+fmt(p.value)+' '+p.unit+' · '+hourLabel(view.atUtc,p.zone),()=>{
+      $('#modal').close()
+      choose(p.id,true)
+    }))
+  }
+}
 $('#close').onclick=()=>$('#modal').close()
 $('#modal').onclose=()=>render()
 $('#page-city').onchange=e=>choose(e.target.value)
@@ -281,7 +343,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && expanded() && !$('#modal').open) expand(false)
 })
 $('#retry').onclick=()=>pending?.()
-$('#scope').onchange=e=>refresh(cities.slice(0,+e.target.value),'bandung',true)
+$('#scope').onchange=e=>{
+  const scope=+e.target.value
+  pinOpen=false
+  refresh(cities.slice(0,scope),'bandung',true,scope)
+}
 $('#city').onchange=e=>choose(e.target.value)
 $('#slider').oninput=e=>setTime(day[+e.target.value])
 $('#now').onclick=()=>setTime(currentHour())
@@ -364,5 +430,13 @@ async function startReality(){
   await initReality($('#evaluasi'))
 }
 window.addEventListener('hashchange',nav)
+window.addEventListener('langit:show-weather',({detail})=>{
+  if(!detail || !selectHour(hours,detail.placeId,detail.atUtc)) return
+  choose(detail.placeId,true)
+  setTime(detail.atUtc)
+  location.hash='jelajah'
+})
+$('#scope').value=String(view.scope)
+$('#layer').value=view.layer
 $('#city').replaceChildren(...places.map(p=>new Option(p.name,p.id)))
 nav()

@@ -213,10 +213,18 @@ function vehicleIconHtml(bearingDeg) {
   `;
 }
 
+export function pinSideFor(index, totalCount) {
+  if (index === 0) return 'left';
+  if (index === 1) return 'above';
+  if (index === 2) return 'below';
+  if (index === totalCount - 1) return 'right';
+  return index % 2 ? 'right' : 'left';
+}
+
 function samplePinHtml(index, seg, totalCount, isActive) {
   // The first three samples cluster on the loop by campus. Fan their labels
   // out, then alternate sides along the stretch through central Bandung.
-  const side = index === 1 ? 'above' : index === 2 ? 'below' : index % 2 ? 'right' : 'left';
+  const side = pinSideFor(index, totalCount);
   const style = rainStyleFor(seg.rainPct, seg.hasForecast);
   const rainText = seg.hasForecast ? `${fmtNum(seg.rainPct, 0)}%` : '—';
   const roleTag = index === 0 ? 'Telkom' : index === totalCount - 1 ? 'Braga' : '';
@@ -243,6 +251,7 @@ export function createRouteMap(container, options = {}) {
   let map = null;
   let routeGroup = null;
   let markersGroup = null;
+  let sampleMarkers = [];
   let vehicleMarker = null;
   let currentRoute = null;
   let currentSegments = [];
@@ -253,6 +262,21 @@ export function createRouteMap(container, options = {}) {
   let lastTs = null;
   let destroyed = false;
   let resizeObserver = null;
+
+  function syncPinStates(frame) {
+    if (!sampleMarkers.length) return;
+    sampleMarkers.forEach(({ marker, seg, idx }) => {
+      const isActive = idx === frame.activeSegmentIndex;
+      const isPassing = Math.abs(frame.elapsedS - seg.cumDurationS) <= 55;
+      const isEndpoint = idx === 0 || idx === currentSegments.length - 1;
+      marker.setZIndexOffset(isActive ? 650 : isEndpoint ? 500 : 300);
+      const pinEl = marker.getElement?.()?.querySelector?.('.pln-pin');
+      if (pinEl) {
+        pinEl.classList.toggle('pln-pin-active', isActive);
+        pinEl.classList.toggle('pln-pin-passing', isPassing);
+      }
+    });
+  }
 
   function emitFrame() {
     const frame = interpolateRouteAtTime(currentRoute, elapsedS, currentSegments);
@@ -270,6 +294,7 @@ export function createRouteMap(container, options = {}) {
         );
       }
     }
+    syncPinStates(frame);
     options.onFrame?.({
       ...frame,
       playing,
@@ -296,8 +321,8 @@ export function createRouteMap(container, options = {}) {
     const bounds = pts.map((p) => [p.lat, p.lon]);
     const isNarrow = container && container.clientWidth > 0 && container.clientWidth < 520;
     map.fitBounds(bounds, {
-      paddingTopLeft: isNarrow ? [28, 34] : [48, 42],
-      paddingBottomRight: isNarrow ? [28, 62] : [48, 62],
+      paddingTopLeft: isNarrow ? [38, 42] : [52, 46],
+      paddingBottomRight: isNarrow ? [38, 66] : [52, 66],
       maxZoom: 15,
       animate
     });
@@ -308,6 +333,7 @@ export function createRouteMap(container, options = {}) {
     if (!map || !L || !currentRoute) return;
     routeGroup.clearLayers();
     markersGroup.clearLayers();
+    sampleMarkers = [];
 
     const fullPts = normalizePoints(currentRoute).map((p) => [p.lat, p.lon]);
     if (fullPts.length >= 2) {
@@ -368,6 +394,7 @@ export function createRouteMap(container, options = {}) {
         options.onSelectSegment?.(idx);
       });
       markersGroup.addLayer(marker);
+      sampleMarkers.push({ marker, seg, idx });
     });
 
     const startFrame = interpolateRouteAtTime(currentRoute, elapsedS, currentSegments);
@@ -554,6 +581,7 @@ export function createRouteMap(container, options = {}) {
     }
     routeGroup = null;
     markersGroup = null;
+    sampleMarkers = [];
     vehicleMarker = null;
   }
 

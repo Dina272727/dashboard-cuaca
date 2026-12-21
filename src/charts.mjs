@@ -100,6 +100,16 @@ export function layoutLabels(items, area, obstacles = [], gap = 6) {
   });
 }
 
+// Pilihan perbandingan: lokasi aktif selalu acuan nomor 1, lokasi tak dikenal dibuang,
+// minimal dua kota (dilengkapi lokasi pertama), maksimal MAX_SELECTED.
+export function nextSelection(selectedIds, placeId, placeIds) {
+  const known = new Set(placeIds);
+  let ids = [...new Set(selectedIds)].filter(id => known.has(id));
+  if (known.has(placeId)) ids = [placeId, ...ids.filter(id => id !== placeId)];
+  if (ids.length < 2) ids = [...new Set([...ids, ...placeIds])].slice(0, 3);
+  return ids.slice(0, MAX_SELECTED);
+}
+
 // Angka tengah donat: irisan yang disorot, atau rentang dengan jam terbanyak.
 export function centerText(bins, valid, active = -1) {
   if (!valid) return { value: '—', unit: 'tanpa data', caption: 'PM2.5' };
@@ -138,12 +148,12 @@ const CHARTS_HTML = `
 <div class="cx">
   <div class="cx-toolbar">
     <fieldset class="cx-group cx-places">
-      <legend class="cx-kicker">Kota dibandingkan · 2–${MAX_SELECTED}, nomor 1 acuan</legend>
+      <legend class="cx-kicker">Kota dibandingkan · 2–${MAX_SELECTED} · lokasi aktif = acuan nomor 1</legend>
       <div class="cx-chips cx-checks"></div>
     </fieldset>
     <fieldset class="cx-group cx-metrics">
       <legend class="cx-kicker">Variabel garis dan batang</legend>
-      <div class="cx-chips cx-scrollx">${Object.entries(METRICS).map(([k, m]) => `
+      <div class="cx-chips">${Object.entries(METRICS).map(([k, m]) => `
         <label class="cx-chip"><input type="radio" name="cx-metric" value="${k}"><span>${m.label}</span></label>`).join('')}</div>
     </fieldset>
   </div>
@@ -257,7 +267,7 @@ export function initCharts(chartsRoot, insightsRoot, selectPlace = () => {}) {
   const metricInputs = [...metricBox.querySelectorAll('input')];
 
   checks.addEventListener('change', e => {
-    selectedIds = toggleSelection(selectedIds, e.target.value);
+    selectedIds = nextSelection(toggleSelection(selectedIds, e.target.value), view?.placeId, places.map(x => x.id));
     render();
   });
   metricBox.addEventListener('change', e => {
@@ -288,7 +298,9 @@ export function initCharts(chartsRoot, insightsRoot, selectPlace = () => {}) {
     for (const input of checks.querySelectorAll('input')) {
       const i = selectedIds.indexOf(input.value);
       input.checked = i >= 0;
-      input.disabled = i < 0 ? selectedIds.length >= MAX_SELECTED : selectedIds.length <= 2;
+      // Acuan (lokasi aktif) diganti lewat pemilih lokasi bersama, jadi tidak bisa dilepas di sini.
+      input.disabled = i < 0 ? selectedIds.length >= MAX_SELECTED : i === 0 || selectedIds.length <= 2;
+      input.closest('label').title = i === 0 ? 'Acuan mengikuti lokasi aktif. Ganti lewat pemilih lokasi.' : '';
       const sw = input.nextElementSibling;
       sw.textContent = i >= 0 ? i + 1 : '';
       sw.style.background = i >= 0 ? COMPARE_COLORS[i] : 'transparent';
@@ -704,7 +716,8 @@ export function initCharts(chartsRoot, insightsRoot, selectPlace = () => {}) {
     const activeName = nameOf(view.placeId);
     const pmValues = s.times.map(t => valueAt(hours, view.placeId, t, 'pm25'));
     const b = pm25Bins(pmValues);
-    $('.cx-title', pf).textContent = `Berapa jam PM2.5 di tiap rentang? ${activeName}`;
+    $('.cx-title', pf).textContent = `Berapa jam PM2.5 di tiap rentang di ${activeName}?`;
+    $('.cx-kicker', pf).textContent = `Grafik 3 · sebaran harian · ${activeName}, lokasi aktif dan acuan`;
     const ct = centerText(b.bins, b.valid);
     const pieSummary = b.valid
       ? `${dateLabel}: ${b.valid} jam punya data PM2.5, ${b.missing} jam tanpa data. Angka tengah: rentang terbanyak ${ct.caption}, ${ct.value} ${ct.unit}.`
@@ -807,21 +820,13 @@ export function initCharts(chartsRoot, insightsRoot, selectPlace = () => {}) {
 
   return function update({ hours: h = [], places: p = [], view: nextView }) {
     const placesChanged = p !== places;
-    const prevPlaceId = view?.placeId;
     const hoursChanged = h !== hours;
     hours = h;
     places = p;
     view = nextView;
     if (placesChanged) buildChecks();
     if (hoursChanged) syncMetrics();
-    const known = new Set(places.map(x => x.id));
-    selectedIds = selectedIds.filter(id => known.has(id));
-    if (selectedIds.length < 2) {
-      selectedIds = [...new Set([view.placeId, ...places.map(x => x.id)].filter(id => known.has(id)))].slice(0, 3);
-    } else if (view.placeId !== prevPlaceId && known.has(view.placeId) && !selectedIds.includes(view.placeId)) {
-      // Lokasi aktif baru masuk perbandingan sebagai acuan; pilihan lain dipertahankan.
-      selectedIds = [view.placeId, ...selectedIds].slice(0, MAX_SELECTED);
-    }
+    selectedIds = nextSelection(selectedIds, view.placeId, places.map(x => x.id));
     render(hoursChanged);
   };
 }
