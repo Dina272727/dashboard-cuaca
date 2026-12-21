@@ -1,0 +1,2516 @@
+{
+  "id": "telkom-braga",
+  "name": "Telkom University (Sukapura) → Jalan Braga",
+  "summary": "Jalan Buah Batu, Jalan Asia Afrika",
+  "profile": "driving",
+  "profileLabel": "Mobil (profil berkendara OSRM, tanpa lalu lintas langsung)",
+  "distanceM": 9509.3,
+  "durationS": 843.1,
+  "zone": "Asia/Jakarta",
+  "origin": {
+    "id": "route-origin",
+    "name": "Telkom University (Sukapura)",
+    "lat": -6.96877,
+    "lon": 107.62833,
+    "snappedLat": -6.968709,
+    "snappedLon": 107.628379,
+    "zone": "Asia/Jakarta"
+  },
+  "destination": {
+    "id": "route-destination",
+    "name": "Jalan Braga, Bandung",
+    "lat": -6.9177,
+    "lon": 107.6097,
+    "snappedLat": -6.917772,
+    "snappedLon": 107.609413,
+    "zone": "Asia/Jakarta"
+  },
+  "fetchedUtc": 1797855600000,
+  "source": {
+    "name": "Project OSRM (data peta OpenStreetMap)",
+    "url": "https://project-osrm.org/",
+    "policyUrl": "https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy",
+    "osmUrl": "https://www.openstreetmap.org/copyright",
+    "license": "ODbL (Open Database License)",
+    "attribution": "© OpenStreetMap contributors (ODbL) · Rute statis dihasilkan dengan Project OSRM (profil mobil, tanpa lalu lintas langsung).",
+    "note": "Disimpan statis untuk menghindari trafik publik ke server demo OSRM."
+  },
+  "steps": [
+    {
+      "name": "Kawasan Telkom University (Sukapura)",
+      "distanceM": 55,
+      "durationS": 13.6
+    },
+    {
+      "name": "Kawasan Telkom University (Sukapura)",
+      "distanceM": 10.4,
+      "durationS": 5.1
+    },
+    {
+      "name": "Kawasan Telkom University (Sukapura)",
+      "distanceM": 430.9,
+      "durationS": 108.7
+    },
+    {
+      "name": "Kawasan Telkom University (Sukapura)",
+      "distanceM": 372,
+      "durationS": 94.4
+    },
+    {
+      "name": "Jalan Sukabirus",
+      "distanceM": 92.5,
+      "durationS": 12.9
+    },
+    {
+      "name": "Jalan Telekomunikasi",
+      "distanceM": 39.2,
+      "durationS": 4.1
+    },
+    {
+      "name": "Jalan Telekomunikasi",
+      "distanceM": 222.9,
+      "durationS": 25.1
+    },
+    {
+      "name": "Jalan Raya Bojongsoang",
+      "distanceM": 811.5,
+      "durationS": 44.8
+    },
+    {
+      "name": "Jalan Buah Batu",
+      "distanceM": 4751.5,
+      "durationS": 281.6
+    },
+    {
+      "name": "Jalan Gurame",
+      "distanceM": 182.1,
+      "durationS": 12
+    },
+    {
+      "name": "Jalan Karapitan",
+      "distanceM": 895,
+      "durationS": 64.9
+    },
+    {
+      "name": "Jalan Sunda",
+      "distanceM": 150.4,
+      "durationS": 17.1
+    },
+    {
+      "name": "Jalan Asia Afrika",
+      "distanceM": 984.2,
+      "durationS": 93.3
+    },
+    {
+      "name": "Jalan Dr. Ir. Sukarno",
+      "distanceM": 179.3,
+      "durationS": 27
+    },
+    {
+      "name": "Jalan ABC",
+      "distanceM": 108.8,
+      "durationS": 18.4
+    },
+    {
+      "name": "Jalan Braga",
+      "distanceM": 223.8,
+      "durationS": 20.1
+    }
+  ],
+  "points": [
+    {
+      "lat": -6.968709,
+      "lon": 107.628379,
+      "cumDurationS": 0,
+      "cumDistanceM": 0,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.968721,
+      "lon": 107.628394,
+      "cumDurationS": 0.5,
+      "cumDistanceM": 2.1,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.968793,
+      "lon": 107.628455,
+      "cumDurationS": 3.1,
+      "cumDistanceM": 12.6,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.968869,
+      "lon": 107.628488,
+      "cumDurationS": 5.4,
+      "cumDistanceM": 21.7,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.968923,
+      "lon": 107.628493,
+      "cumDurationS": 6.8,
+      "cumDistanceM": 27.7,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.968991,
+      "lon": 107.628493,
+      "cumDurationS": 8.7,
+      "cumDistanceM": 35.2,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.96907,
+      "lon": 107.628466,
+      "cumDurationS": 10.9,
+      "cumDistanceM": 44.5,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969107,
+      "lon": 107.62845,
+      "cumDurationS": 12.1,
+      "cumDistanceM": 48.9,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969153,
+      "lon": 107.62842,
+      "cumDurationS": 13.6,
+      "cumDistanceM": 55,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969244,
+      "lon": 107.628443,
+      "cumDurationS": 18.7,
+      "cumDistanceM": 65.4,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969237,
+      "lon": 107.628481,
+      "cumDurationS": 19.8,
+      "cumDistanceM": 69.7,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969252,
+      "lon": 107.628523,
+      "cumDurationS": 21,
+      "cumDistanceM": 74.6,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969295,
+      "lon": 107.628678,
+      "cumDurationS": 25.5,
+      "cumDistanceM": 92.4,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969318,
+      "lon": 107.628837,
+      "cumDurationS": 30,
+      "cumDistanceM": 110.1,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969448,
+      "lon": 107.62941,
+      "cumDurationS": 46.4,
+      "cumDistanceM": 175.1,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969592,
+      "lon": 107.630021,
+      "cumDurationS": 63.9,
+      "cumDistanceM": 244.4,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.96972,
+      "lon": 107.630544,
+      "cumDurationS": 78.9,
+      "cumDistanceM": 304,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969784,
+      "lon": 107.630674,
+      "cumDurationS": 82.9,
+      "cumDistanceM": 320,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969826,
+      "lon": 107.63071,
+      "cumDurationS": 84.4,
+      "cumDistanceM": 326.1,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.969994,
+      "lon": 107.630797,
+      "cumDurationS": 89.7,
+      "cumDistanceM": 347,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.970259,
+      "lon": 107.630896,
+      "cumDurationS": 97.6,
+      "cumDistanceM": 378.3,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.970332,
+      "lon": 107.630933,
+      "cumDurationS": 99.9,
+      "cumDistanceM": 387.3,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.970452,
+      "lon": 107.631116,
+      "cumDurationS": 106,
+      "cumDistanceM": 411.5,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.970544,
+      "lon": 107.631262,
+      "cumDurationS": 110.8,
+      "cumDistanceM": 430.6,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.971034,
+      "lon": 107.630926,
+      "cumDurationS": 127.4,
+      "cumDistanceM": 496.3,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.971458,
+      "lon": 107.631499,
+      "cumDurationS": 147.4,
+      "cumDistanceM": 575.1,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.971528,
+      "lon": 107.631561,
+      "cumDurationS": 150.1,
+      "cumDistanceM": 585.4,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.971692,
+      "lon": 107.631734,
+      "cumDurationS": 156.7,
+      "cumDistanceM": 611.8,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.971732,
+      "lon": 107.631778,
+      "cumDurationS": 158.4,
+      "cumDistanceM": 618.4,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.971877,
+      "lon": 107.631923,
+      "cumDurationS": 164.2,
+      "cumDistanceM": 641,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.97204,
+      "lon": 107.632113,
+      "cumDurationS": 171.2,
+      "cumDistanceM": 668.7,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972068,
+      "lon": 107.632145,
+      "cumDurationS": 172.3,
+      "cumDistanceM": 673.4,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972102,
+      "lon": 107.632204,
+      "cumDurationS": 174.2,
+      "cumDistanceM": 680.9,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972118,
+      "lon": 107.632242,
+      "cumDurationS": 175.4,
+      "cumDistanceM": 685.5,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972126,
+      "lon": 107.63227,
+      "cumDurationS": 176.2,
+      "cumDistanceM": 688.7,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972139,
+      "lon": 107.632319,
+      "cumDurationS": 177.6,
+      "cumDistanceM": 694.3,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972389,
+      "lon": 107.632571,
+      "cumDurationS": 187.6,
+      "cumDistanceM": 733.5,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972477,
+      "lon": 107.632661,
+      "cumDurationS": 191.1,
+      "cumDistanceM": 747.5,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972612,
+      "lon": 107.632799,
+      "cumDurationS": 196.5,
+      "cumDistanceM": 768.8,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.972684,
+      "lon": 107.63287,
+      "cumDurationS": 199.3,
+      "cumDistanceM": 780,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.973053,
+      "lon": 107.633239,
+      "cumDurationS": 214,
+      "cumDistanceM": 837.7,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.973113,
+      "lon": 107.633338,
+      "cumDurationS": 217.2,
+      "cumDistanceM": 850.5,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.973145,
+      "lon": 107.633389,
+      "cumDurationS": 218.9,
+      "cumDistanceM": 857.1,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.973218,
+      "lon": 107.633459,
+      "cumDurationS": 221.8,
+      "cumDistanceM": 868.3,
+      "roadName": "Kawasan Telkom University (Sukapura)"
+    },
+    {
+      "lat": -6.973124,
+      "lon": 107.633558,
+      "cumDurationS": 224,
+      "cumDistanceM": 883.4,
+      "roadName": "Jalan Sukabirus"
+    },
+    {
+      "lat": -6.972771,
+      "lon": 107.633925,
+      "cumDurationS": 231.8,
+      "cumDistanceM": 939.7,
+      "roadName": "Jalan Sukabirus"
+    },
+    {
+      "lat": -6.972699,
+      "lon": 107.633989,
+      "cumDurationS": 233.3,
+      "cumDistanceM": 950.4,
+      "roadName": "Jalan Sukabirus"
+    },
+    {
+      "lat": -6.972646,
+      "lon": 107.634022,
+      "cumDurationS": 234.2,
+      "cumDistanceM": 957.3,
+      "roadName": "Jalan Sukabirus"
+    },
+    {
+      "lat": -6.972619,
+      "lon": 107.634039,
+      "cumDurationS": 234.7,
+      "cumDistanceM": 960.8,
+      "roadName": "Jalan Sukabirus"
+    },
+    {
+      "lat": -6.972585,
+      "lon": 107.634012,
+      "cumDurationS": 235.2,
+      "cumDistanceM": 965.6,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972543,
+      "lon": 107.634002,
+      "cumDurationS": 235.6,
+      "cumDistanceM": 970.4,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972513,
+      "lon": 107.634008,
+      "cumDurationS": 236,
+      "cumDistanceM": 973.8,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972486,
+      "lon": 107.634022,
+      "cumDurationS": 236.3,
+      "cumDistanceM": 977.1,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972465,
+      "lon": 107.634044,
+      "cumDurationS": 236.6,
+      "cumDistanceM": 980.5,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972452,
+      "lon": 107.634072,
+      "cumDurationS": 237,
+      "cumDistanceM": 983.9,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972449,
+      "lon": 107.634109,
+      "cumDurationS": 237.4,
+      "cumDistanceM": 988,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972459,
+      "lon": 107.634143,
+      "cumDurationS": 237.9,
+      "cumDistanceM": 991.9,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972482,
+      "lon": 107.634172,
+      "cumDurationS": 238.3,
+      "cumDistanceM": 996,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972513,
+      "lon": 107.63419,
+      "cumDurationS": 238.8,
+      "cumDistanceM": 1000,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972606,
+      "lon": 107.634405,
+      "cumDurationS": 241.7,
+      "cumDistanceM": 1025.9,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972617,
+      "lon": 107.634464,
+      "cumDurationS": 242.4,
+      "cumDistanceM": 1032.5,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972631,
+      "lon": 107.634539,
+      "cumDurationS": 243.4,
+      "cumDistanceM": 1040.9,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.97264,
+      "lon": 107.634605,
+      "cumDurationS": 244.3,
+      "cumDistanceM": 1048.3,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.97265,
+      "lon": 107.63468,
+      "cumDurationS": 245.3,
+      "cumDistanceM": 1056.7,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972655,
+      "lon": 107.634728,
+      "cumDurationS": 245.9,
+      "cumDistanceM": 1062,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972657,
+      "lon": 107.634735,
+      "cumDurationS": 246,
+      "cumDistanceM": 1062.8,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972663,
+      "lon": 107.634776,
+      "cumDurationS": 246.5,
+      "cumDistanceM": 1067.4,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972722,
+      "lon": 107.635123,
+      "cumDurationS": 250.9,
+      "cumDistanceM": 1106.3,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972728,
+      "lon": 107.635197,
+      "cumDurationS": 251.7,
+      "cumDistanceM": 1114.5,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972728,
+      "lon": 107.635263,
+      "cumDurationS": 252.6,
+      "cumDistanceM": 1121.8,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972728,
+      "lon": 107.635391,
+      "cumDurationS": 254.2,
+      "cumDistanceM": 1135.9,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972729,
+      "lon": 107.635516,
+      "cumDurationS": 255.7,
+      "cumDistanceM": 1149.7,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972734,
+      "lon": 107.635605,
+      "cumDurationS": 256.8,
+      "cumDistanceM": 1159.6,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972772,
+      "lon": 107.635798,
+      "cumDurationS": 259.3,
+      "cumDistanceM": 1181.3,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972842,
+      "lon": 107.636168,
+      "cumDurationS": 263.9,
+      "cumDistanceM": 1222.9,
+      "roadName": "Jalan Telekomunikasi"
+    },
+    {
+      "lat": -6.972682,
+      "lon": 107.636209,
+      "cumDurationS": 264.9,
+      "cumDistanceM": 1241.2,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.972569,
+      "lon": 107.636235,
+      "cumDurationS": 265.6,
+      "cumDistanceM": 1254,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.972436,
+      "lon": 107.636268,
+      "cumDurationS": 266.4,
+      "cumDistanceM": 1269.1,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.972301,
+      "lon": 107.636308,
+      "cumDurationS": 267.3,
+      "cumDistanceM": 1284.7,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.972231,
+      "lon": 107.636329,
+      "cumDurationS": 267.7,
+      "cumDistanceM": 1292.8,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.972181,
+      "lon": 107.636346,
+      "cumDurationS": 268,
+      "cumDistanceM": 1298.6,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971715,
+      "lon": 107.636482,
+      "cumDurationS": 271,
+      "cumDistanceM": 1352.3,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971648,
+      "lon": 107.6365,
+      "cumDurationS": 271.4,
+      "cumDistanceM": 1360,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971443,
+      "lon": 107.636555,
+      "cumDurationS": 272.7,
+      "cumDistanceM": 1383.5,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971346,
+      "lon": 107.636582,
+      "cumDurationS": 273.3,
+      "cumDistanceM": 1394.6,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971303,
+      "lon": 107.636594,
+      "cumDurationS": 273.6,
+      "cumDistanceM": 1399.5,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971059,
+      "lon": 107.636661,
+      "cumDurationS": 275.1,
+      "cumDistanceM": 1427.5,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.971032,
+      "lon": 107.63667,
+      "cumDurationS": 275.3,
+      "cumDistanceM": 1430.6,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.970787,
+      "lon": 107.636732,
+      "cumDurationS": 276.8,
+      "cumDistanceM": 1458.6,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.970662,
+      "lon": 107.636757,
+      "cumDurationS": 277.6,
+      "cumDistanceM": 1472.7,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.97044,
+      "lon": 107.636825,
+      "cumDurationS": 279,
+      "cumDistanceM": 1498.4,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.970178,
+      "lon": 107.636893,
+      "cumDurationS": 280.7,
+      "cumDistanceM": 1528.3,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.970104,
+      "lon": 107.636916,
+      "cumDurationS": 281.2,
+      "cumDistanceM": 1536.9,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.970041,
+      "lon": 107.63693,
+      "cumDurationS": 281.6,
+      "cumDistanceM": 1544,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.969514,
+      "lon": 107.637048,
+      "cumDurationS": 284.9,
+      "cumDistanceM": 1603.7,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.969473,
+      "lon": 107.637057,
+      "cumDurationS": 285.2,
+      "cumDistanceM": 1608.4,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.968436,
+      "lon": 107.637289,
+      "cumDurationS": 291.7,
+      "cumDistanceM": 1725.9,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.968317,
+      "lon": 107.637315,
+      "cumDurationS": 292.4,
+      "cumDistanceM": 1739.3,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.967738,
+      "lon": 107.637445,
+      "cumDurationS": 296,
+      "cumDistanceM": 1805,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.967621,
+      "lon": 107.637471,
+      "cumDurationS": 296.7,
+      "cumDistanceM": 1818.2,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.967185,
+      "lon": 107.637569,
+      "cumDurationS": 299.4,
+      "cumDistanceM": 1867.6,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.967054,
+      "lon": 107.637598,
+      "cumDurationS": 300.2,
+      "cumDistanceM": 1882.5,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.967003,
+      "lon": 107.637609,
+      "cumDurationS": 300.5,
+      "cumDistanceM": 1888.2,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.966972,
+      "lon": 107.637616,
+      "cumDurationS": 300.7,
+      "cumDistanceM": 1891.7,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.966865,
+      "lon": 107.63764,
+      "cumDurationS": 301.4,
+      "cumDistanceM": 1903.9,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.966612,
+      "lon": 107.637691,
+      "cumDurationS": 303,
+      "cumDistanceM": 1932.4,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.966488,
+      "lon": 107.637718,
+      "cumDurationS": 303.8,
+      "cumDistanceM": 1946.4,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.966384,
+      "lon": 107.63774,
+      "cumDurationS": 304.5,
+      "cumDistanceM": 1958.2,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.9663,
+      "lon": 107.637762,
+      "cumDurationS": 305,
+      "cumDistanceM": 1967.8,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.966077,
+      "lon": 107.637821,
+      "cumDurationS": 306.4,
+      "cumDistanceM": 1993.3,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.965716,
+      "lon": 107.637909,
+      "cumDurationS": 308.7,
+      "cumDistanceM": 2034.4,
+      "roadName": "Jalan Raya Bojongsoang"
+    },
+    {
+      "lat": -6.965367,
+      "lon": 107.637989,
+      "cumDurationS": 311,
+      "cumDistanceM": 2074,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.965342,
+      "lon": 107.637994,
+      "cumDurationS": 311.2,
+      "cumDistanceM": 2076.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.965332,
+      "lon": 107.637997,
+      "cumDurationS": 311.3,
+      "cumDistanceM": 2078,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.965271,
+      "lon": 107.637975,
+      "cumDurationS": 311.7,
+      "cumDistanceM": 2085.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.965017,
+      "lon": 107.638018,
+      "cumDurationS": 313.4,
+      "cumDistanceM": 2113.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.964786,
+      "lon": 107.638056,
+      "cumDurationS": 314.8,
+      "cumDistanceM": 2139.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.964135,
+      "lon": 107.638173,
+      "cumDurationS": 319.1,
+      "cumDistanceM": 2212.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.963244,
+      "lon": 107.638334,
+      "cumDurationS": 324.8,
+      "cumDistanceM": 2312.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.962892,
+      "lon": 107.63841,
+      "cumDurationS": 327.1,
+      "cumDistanceM": 2352.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.962347,
+      "lon": 107.638521,
+      "cumDurationS": 330.6,
+      "cumDistanceM": 2414.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.962103,
+      "lon": 107.638581,
+      "cumDurationS": 332.1,
+      "cumDistanceM": 2441.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.962004,
+      "lon": 107.638604,
+      "cumDurationS": 332.8,
+      "cumDistanceM": 2453.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.961928,
+      "lon": 107.638618,
+      "cumDurationS": 333.3,
+      "cumDistanceM": 2461.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.961705,
+      "lon": 107.638667,
+      "cumDurationS": 334.7,
+      "cumDistanceM": 2486.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.960867,
+      "lon": 107.638883,
+      "cumDurationS": 340.2,
+      "cumDistanceM": 2582.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.960758,
+      "lon": 107.638914,
+      "cumDurationS": 341,
+      "cumDistanceM": 2595.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.960542,
+      "lon": 107.638975,
+      "cumDurationS": 342.4,
+      "cumDistanceM": 2620,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.960514,
+      "lon": 107.638982,
+      "cumDurationS": 342.6,
+      "cumDistanceM": 2623.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.960224,
+      "lon": 107.63904,
+      "cumDurationS": 344.5,
+      "cumDistanceM": 2655.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.959124,
+      "lon": 107.639259,
+      "cumDurationS": 351.6,
+      "cumDistanceM": 2779.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.95883,
+      "lon": 107.639328,
+      "cumDurationS": 353.5,
+      "cumDistanceM": 2813.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.958604,
+      "lon": 107.639378,
+      "cumDurationS": 355,
+      "cumDistanceM": 2838.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.95851,
+      "lon": 107.639396,
+      "cumDurationS": 355.6,
+      "cumDistanceM": 2849.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.958154,
+      "lon": 107.639481,
+      "cumDurationS": 357.9,
+      "cumDistanceM": 2890,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.958017,
+      "lon": 107.639504,
+      "cumDurationS": 358.8,
+      "cumDistanceM": 2905.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.957924,
+      "lon": 107.639514,
+      "cumDurationS": 359.4,
+      "cumDistanceM": 2915.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.957683,
+      "lon": 107.639516,
+      "cumDurationS": 361,
+      "cumDistanceM": 2942.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.957562,
+      "lon": 107.639503,
+      "cumDurationS": 361.7,
+      "cumDistanceM": 2955.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.957189,
+      "lon": 107.639464,
+      "cumDurationS": 364.1,
+      "cumDistanceM": 2997.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.957043,
+      "lon": 107.639445,
+      "cumDurationS": 365,
+      "cumDistanceM": 3013.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.956857,
+      "lon": 107.639409,
+      "cumDurationS": 366.3,
+      "cumDistanceM": 3034.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.955421,
+      "lon": 107.63917,
+      "cumDurationS": 375.5,
+      "cumDistanceM": 3195.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.954928,
+      "lon": 107.639126,
+      "cumDurationS": 378.6,
+      "cumDistanceM": 3250.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.954576,
+      "lon": 107.639071,
+      "cumDurationS": 380.9,
+      "cumDistanceM": 3289.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.954396,
+      "lon": 107.639019,
+      "cumDurationS": 382,
+      "cumDistanceM": 3310.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.95419,
+      "lon": 107.638942,
+      "cumDurationS": 383.4,
+      "cumDistanceM": 3334.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.954028,
+      "lon": 107.638864,
+      "cumDurationS": 384.5,
+      "cumDistanceM": 3354.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.953731,
+      "lon": 107.638733,
+      "cumDurationS": 386.6,
+      "cumDistanceM": 3390.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.953705,
+      "lon": 107.638721,
+      "cumDurationS": 386.8,
+      "cumDistanceM": 3393.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.953357,
+      "lon": 107.638534,
+      "cumDurationS": 389.3,
+      "cumDistanceM": 3437.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.953113,
+      "lon": 107.638363,
+      "cumDurationS": 391.2,
+      "cumDistanceM": 3470.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.952835,
+      "lon": 107.638083,
+      "cumDurationS": 393.6,
+      "cumDistanceM": 3513.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.952551,
+      "lon": 107.637794,
+      "cumDurationS": 396.2,
+      "cumDistanceM": 3558.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.952113,
+      "lon": 107.637386,
+      "cumDurationS": 400.1,
+      "cumDistanceM": 3624.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.951705,
+      "lon": 107.636965,
+      "cumDurationS": 403.8,
+      "cumDistanceM": 3689.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.951537,
+      "lon": 107.636802,
+      "cumDurationS": 405.3,
+      "cumDistanceM": 3715.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.951202,
+      "lon": 107.636476,
+      "cumDurationS": 408.3,
+      "cumDistanceM": 3767.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.951136,
+      "lon": 107.636412,
+      "cumDurationS": 408.9,
+      "cumDistanceM": 3777.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.950771,
+      "lon": 107.636057,
+      "cumDurationS": 412.1,
+      "cumDistanceM": 3833.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.950348,
+      "lon": 107.635644,
+      "cumDurationS": 415.8,
+      "cumDistanceM": 3899,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.95028,
+      "lon": 107.635578,
+      "cumDurationS": 416.5,
+      "cumDistanceM": 3909.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.950211,
+      "lon": 107.635511,
+      "cumDurationS": 417.1,
+      "cumDistanceM": 3920.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.949763,
+      "lon": 107.635074,
+      "cumDurationS": 421,
+      "cumDistanceM": 3989.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.949702,
+      "lon": 107.635016,
+      "cumDurationS": 421.5,
+      "cumDistanceM": 3998.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.949437,
+      "lon": 107.634757,
+      "cumDurationS": 423.9,
+      "cumDistanceM": 4039.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.949007,
+      "lon": 107.634338,
+      "cumDurationS": 427.8,
+      "cumDistanceM": 4105.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.948787,
+      "lon": 107.634124,
+      "cumDurationS": 429.7,
+      "cumDistanceM": 4139.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.94833,
+      "lon": 107.633642,
+      "cumDurationS": 434,
+      "cumDistanceM": 4213.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.948152,
+      "lon": 107.633462,
+      "cumDurationS": 435.5,
+      "cumDistanceM": 4241.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.948106,
+      "lon": 107.633414,
+      "cumDurationS": 436,
+      "cumDistanceM": 4248.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947989,
+      "lon": 107.633297,
+      "cumDurationS": 437,
+      "cumDistanceM": 4266.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947945,
+      "lon": 107.633251,
+      "cumDurationS": 437.4,
+      "cumDistanceM": 4273.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947841,
+      "lon": 107.633147,
+      "cumDurationS": 438.4,
+      "cumDistanceM": 4290.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947702,
+      "lon": 107.633003,
+      "cumDurationS": 439.6,
+      "cumDistanceM": 4312.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947505,
+      "lon": 107.632803,
+      "cumDurationS": 441.4,
+      "cumDistanceM": 4343.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947268,
+      "lon": 107.632565,
+      "cumDurationS": 443.5,
+      "cumDistanceM": 4380.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.947138,
+      "lon": 107.632435,
+      "cumDurationS": 444.7,
+      "cumDistanceM": 4400.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.946858,
+      "lon": 107.632165,
+      "cumDurationS": 447.2,
+      "cumDistanceM": 4443.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.946691,
+      "lon": 107.632005,
+      "cumDurationS": 448.6,
+      "cumDistanceM": 4469.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.946569,
+      "lon": 107.631887,
+      "cumDurationS": 449.7,
+      "cumDistanceM": 4488.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.946446,
+      "lon": 107.631769,
+      "cumDurationS": 450.7,
+      "cumDistanceM": 4507,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.945968,
+      "lon": 107.631308,
+      "cumDurationS": 454.9,
+      "cumDistanceM": 4580.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.945876,
+      "lon": 107.631219,
+      "cumDurationS": 455.8,
+      "cumDistanceM": 4594.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.9457,
+      "lon": 107.631049,
+      "cumDurationS": 457.3,
+      "cumDistanceM": 4621.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.945495,
+      "lon": 107.630853,
+      "cumDurationS": 459.1,
+      "cumDistanceM": 4653,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.945272,
+      "lon": 107.630638,
+      "cumDurationS": 461.1,
+      "cumDistanceM": 4687.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.944779,
+      "lon": 107.630163,
+      "cumDurationS": 465.4,
+      "cumDistanceM": 4762.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.944521,
+      "lon": 107.629915,
+      "cumDurationS": 467.7,
+      "cumDistanceM": 4802.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.943576,
+      "lon": 107.629005,
+      "cumDurationS": 476,
+      "cumDistanceM": 4947.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.943153,
+      "lon": 107.628597,
+      "cumDurationS": 479.7,
+      "cumDistanceM": 5012.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.942597,
+      "lon": 107.628058,
+      "cumDurationS": 484.6,
+      "cumDistanceM": 5098.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.942496,
+      "lon": 107.627963,
+      "cumDurationS": 485.4,
+      "cumDistanceM": 5113.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.942084,
+      "lon": 107.627573,
+      "cumDurationS": 489.1,
+      "cumDistanceM": 5176.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.941482,
+      "lon": 107.627004,
+      "cumDurationS": 494.4,
+      "cumDistanceM": 5267.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.941143,
+      "lon": 107.626683,
+      "cumDurationS": 497.4,
+      "cumDistanceM": 5319.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.940581,
+      "lon": 107.626152,
+      "cumDurationS": 502.2,
+      "cumDistanceM": 5404.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.940059,
+      "lon": 107.625658,
+      "cumDurationS": 506.8,
+      "cumDistanceM": 5484.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.940026,
+      "lon": 107.625628,
+      "cumDurationS": 507.1,
+      "cumDistanceM": 5489.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.939866,
+      "lon": 107.625482,
+      "cumDurationS": 508.5,
+      "cumDistanceM": 5513.1,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.939784,
+      "lon": 107.625399,
+      "cumDurationS": 509.2,
+      "cumDistanceM": 5526,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.939708,
+      "lon": 107.625327,
+      "cumDurationS": 509.8,
+      "cumDistanceM": 5537.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.938526,
+      "lon": 107.624196,
+      "cumDurationS": 520.2,
+      "cumDistanceM": 5718.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.93841,
+      "lon": 107.624083,
+      "cumDurationS": 521.2,
+      "cumDistanceM": 5736.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.937746,
+      "lon": 107.62345,
+      "cumDurationS": 527,
+      "cumDistanceM": 5837.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.937365,
+      "lon": 107.623089,
+      "cumDurationS": 530.3,
+      "cumDistanceM": 5895.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.937326,
+      "lon": 107.623053,
+      "cumDurationS": 530.7,
+      "cumDistanceM": 5901.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.937259,
+      "lon": 107.62299,
+      "cumDurationS": 531.3,
+      "cumDistanceM": 5911.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.937073,
+      "lon": 107.622818,
+      "cumDurationS": 532.9,
+      "cumDistanceM": 5939.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.937042,
+      "lon": 107.622789,
+      "cumDurationS": 533.3,
+      "cumDistanceM": 5944.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936996,
+      "lon": 107.622746,
+      "cumDurationS": 533.7,
+      "cumDistanceM": 5951.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936925,
+      "lon": 107.622688,
+      "cumDurationS": 534.3,
+      "cumDistanceM": 5961.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936868,
+      "lon": 107.622641,
+      "cumDurationS": 534.8,
+      "cumDistanceM": 5969.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936746,
+      "lon": 107.622539,
+      "cumDurationS": 536.1,
+      "cumDistanceM": 5987.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936679,
+      "lon": 107.622471,
+      "cumDurationS": 536.8,
+      "cumDistanceM": 5997.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936197,
+      "lon": 107.621989,
+      "cumDurationS": 541.9,
+      "cumDistanceM": 6073.3,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936175,
+      "lon": 107.621967,
+      "cumDurationS": 542.1,
+      "cumDistanceM": 6076.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936143,
+      "lon": 107.621935,
+      "cumDurationS": 542.4,
+      "cumDistanceM": 6081.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.936085,
+      "lon": 107.621878,
+      "cumDurationS": 543,
+      "cumDistanceM": 6090.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.935786,
+      "lon": 107.621591,
+      "cumDurationS": 546.1,
+      "cumDistanceM": 6136.5,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.935677,
+      "lon": 107.621487,
+      "cumDurationS": 547.3,
+      "cumDistanceM": 6153.2,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.935041,
+      "lon": 107.620877,
+      "cumDurationS": 553.9,
+      "cumDistanceM": 6250.6,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.934479,
+      "lon": 107.620355,
+      "cumDurationS": 559.7,
+      "cumDistanceM": 6335.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.933681,
+      "lon": 107.619613,
+      "cumDurationS": 567.9,
+      "cumDistanceM": 6455.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.933555,
+      "lon": 107.619495,
+      "cumDurationS": 569.1,
+      "cumDistanceM": 6475,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.933202,
+      "lon": 107.619173,
+      "cumDurationS": 572.8,
+      "cumDistanceM": 6527.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.932715,
+      "lon": 107.618727,
+      "cumDurationS": 577.7,
+      "cumDistanceM": 6600.8,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.932304,
+      "lon": 107.618351,
+      "cumDurationS": 581.9,
+      "cumDistanceM": 6662.4,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.932014,
+      "lon": 107.618058,
+      "cumDurationS": 585,
+      "cumDistanceM": 6707.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.931953,
+      "lon": 107.617994,
+      "cumDurationS": 585.6,
+      "cumDistanceM": 6717.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.931856,
+      "lon": 107.617899,
+      "cumDurationS": 586.7,
+      "cumDistanceM": 6732.7,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.931753,
+      "lon": 107.617794,
+      "cumDurationS": 587.8,
+      "cumDistanceM": 6749,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.931535,
+      "lon": 107.617541,
+      "cumDurationS": 590.3,
+      "cumDistanceM": 6785.9,
+      "roadName": "Jalan Buah Batu"
+    },
+    {
+      "lat": -6.93152,
+      "lon": 107.617499,
+      "cumDurationS": 590.6,
+      "cumDistanceM": 6790.8,
+      "roadName": "Jalan Gurame"
+    },
+    {
+      "lat": -6.931498,
+      "lon": 107.617396,
+      "cumDurationS": 591.4,
+      "cumDistanceM": 6802.5,
+      "roadName": "Jalan Gurame"
+    },
+    {
+      "lat": -6.931512,
+      "lon": 107.617034,
+      "cumDurationS": 594,
+      "cumDistanceM": 6842.5,
+      "roadName": "Jalan Gurame"
+    },
+    {
+      "lat": -6.931529,
+      "lon": 107.616581,
+      "cumDurationS": 597.3,
+      "cumDistanceM": 6892.6,
+      "roadName": "Jalan Gurame"
+    },
+    {
+      "lat": -6.931552,
+      "lon": 107.616226,
+      "cumDurationS": 599.9,
+      "cumDistanceM": 6932,
+      "roadName": "Jalan Gurame"
+    },
+    {
+      "lat": -6.93156,
+      "lon": 107.6159,
+      "cumDurationS": 602.3,
+      "cumDistanceM": 6968,
+      "roadName": "Jalan Gurame"
+    },
+    {
+      "lat": -6.931545,
+      "lon": 107.615831,
+      "cumDurationS": 603.5,
+      "cumDistanceM": 6975.8,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.931499,
+      "lon": 107.615778,
+      "cumDurationS": 604.6,
+      "cumDistanceM": 6983.6,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.931435,
+      "lon": 107.615751,
+      "cumDurationS": 605.8,
+      "cumDistanceM": 6991.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.931366,
+      "lon": 107.615757,
+      "cumDurationS": 607,
+      "cumDistanceM": 6998.9,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.931144,
+      "lon": 107.615819,
+      "cumDurationS": 608.8,
+      "cumDistanceM": 7024.4,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.931008,
+      "lon": 107.615857,
+      "cumDurationS": 609.9,
+      "cumDistanceM": 7040,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.930467,
+      "lon": 107.615999,
+      "cumDurationS": 614.1,
+      "cumDistanceM": 7101.9,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.930205,
+      "lon": 107.616068,
+      "cumDurationS": 616.3,
+      "cumDistanceM": 7131.8,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.930097,
+      "lon": 107.616097,
+      "cumDurationS": 617.1,
+      "cumDistanceM": 7144.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.929324,
+      "lon": 107.616297,
+      "cumDurationS": 623.3,
+      "cumDistanceM": 7232.5,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.929286,
+      "lon": 107.616307,
+      "cumDurationS": 623.6,
+      "cumDistanceM": 7236.8,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.928794,
+      "lon": 107.616438,
+      "cumDurationS": 627.6,
+      "cumDistanceM": 7293.1,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.928761,
+      "lon": 107.61645,
+      "cumDurationS": 627.9,
+      "cumDistanceM": 7297,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.928716,
+      "lon": 107.616464,
+      "cumDurationS": 628.2,
+      "cumDistanceM": 7302.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.928603,
+      "lon": 107.616495,
+      "cumDurationS": 629,
+      "cumDistanceM": 7315.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.928329,
+      "lon": 107.616571,
+      "cumDurationS": 631.3,
+      "cumDistanceM": 7346.6,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.92829,
+      "lon": 107.616582,
+      "cumDurationS": 631.6,
+      "cumDistanceM": 7351.1,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.927924,
+      "lon": 107.616683,
+      "cumDurationS": 634.5,
+      "cumDistanceM": 7393.1,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.927497,
+      "lon": 107.616802,
+      "cumDurationS": 637.9,
+      "cumDistanceM": 7442.1,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.92722,
+      "lon": 107.616872,
+      "cumDurationS": 640.1,
+      "cumDistanceM": 7473.7,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.927092,
+      "lon": 107.616904,
+      "cumDurationS": 641.2,
+      "cumDistanceM": 7488.3,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.926996,
+      "lon": 107.616929,
+      "cumDurationS": 641.9,
+      "cumDistanceM": 7499.3,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.926506,
+      "lon": 107.617045,
+      "cumDurationS": 645.8,
+      "cumDistanceM": 7555,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.926403,
+      "lon": 107.61707,
+      "cumDurationS": 646.6,
+      "cumDistanceM": 7566.7,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.926153,
+      "lon": 107.617126,
+      "cumDurationS": 648.7,
+      "cumDistanceM": 7595,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.925861,
+      "lon": 107.617188,
+      "cumDurationS": 651,
+      "cumDistanceM": 7628,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.925691,
+      "lon": 107.617222,
+      "cumDurationS": 652.4,
+      "cumDistanceM": 7647.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.925213,
+      "lon": 107.617317,
+      "cumDurationS": 656.1,
+      "cumDistanceM": 7701.1,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.9251,
+      "lon": 107.617339,
+      "cumDurationS": 657,
+      "cumDistanceM": 7713.8,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.925034,
+      "lon": 107.617353,
+      "cumDurationS": 657.5,
+      "cumDistanceM": 7721.3,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.924815,
+      "lon": 107.617395,
+      "cumDurationS": 659.2,
+      "cumDistanceM": 7746,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.924578,
+      "lon": 107.617419,
+      "cumDurationS": 661,
+      "cumDistanceM": 7772.3,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.924227,
+      "lon": 107.61744,
+      "cumDurationS": 663.7,
+      "cumDistanceM": 7811.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.924155,
+      "lon": 107.617445,
+      "cumDurationS": 664.2,
+      "cumDistanceM": 7819.2,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.923936,
+      "lon": 107.61746,
+      "cumDurationS": 665.9,
+      "cumDistanceM": 7843.5,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.92388,
+      "lon": 107.617464,
+      "cumDurationS": 666.3,
+      "cumDistanceM": 7849.7,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.923837,
+      "lon": 107.617468,
+      "cumDurationS": 666.7,
+      "cumDistanceM": 7854.4,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.923807,
+      "lon": 107.617471,
+      "cumDurationS": 666.9,
+      "cumDistanceM": 7857.8,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.92376,
+      "lon": 107.617476,
+      "cumDurationS": 667.2,
+      "cumDistanceM": 7863,
+      "roadName": "Jalan Karapitan"
+    },
+    {
+      "lat": -6.923738,
+      "lon": 107.617478,
+      "cumDurationS": 667.5,
+      "cumDistanceM": 7865.4,
+      "roadName": "Jalan Sunda"
+    },
+    {
+      "lat": -6.923044,
+      "lon": 107.61756,
+      "cumDurationS": 676.4,
+      "cumDistanceM": 7942.7,
+      "roadName": "Jalan Sunda"
+    },
+    {
+      "lat": -6.922589,
+      "lon": 107.617615,
+      "cumDurationS": 682.1,
+      "cumDistanceM": 7993.4,
+      "roadName": "Jalan Sunda"
+    },
+    {
+      "lat": -6.922409,
+      "lon": 107.617632,
+      "cumDurationS": 684.3,
+      "cumDistanceM": 8013.4,
+      "roadName": "Jalan Sunda"
+    },
+    {
+      "lat": -6.922397,
+      "lon": 107.617533,
+      "cumDurationS": 684.9,
+      "cumDistanceM": 8024.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922366,
+      "lon": 107.617269,
+      "cumDurationS": 686.7,
+      "cumDistanceM": 8053.8,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922351,
+      "lon": 107.617092,
+      "cumDurationS": 688.6,
+      "cumDistanceM": 8073.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922342,
+      "lon": 107.617015,
+      "cumDurationS": 689.4,
+      "cumDistanceM": 8082,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.92233,
+      "lon": 107.61692,
+      "cumDurationS": 690.5,
+      "cumDistanceM": 8092.6,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922325,
+      "lon": 107.61686,
+      "cumDurationS": 691.1,
+      "cumDistanceM": 8099.2,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.92227,
+      "lon": 107.616408,
+      "cumDurationS": 696,
+      "cumDistanceM": 8149.6,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922251,
+      "lon": 107.616258,
+      "cumDurationS": 697.6,
+      "cumDistanceM": 8166.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922246,
+      "lon": 107.616221,
+      "cumDurationS": 698,
+      "cumDistanceM": 8170.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922223,
+      "lon": 107.616041,
+      "cumDurationS": 699.9,
+      "cumDistanceM": 8190.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922205,
+      "lon": 107.61589,
+      "cumDurationS": 701.5,
+      "cumDistanceM": 8207.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922092,
+      "lon": 107.615022,
+      "cumDurationS": 710.8,
+      "cumDistanceM": 8304,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922079,
+      "lon": 107.614925,
+      "cumDurationS": 711.9,
+      "cumDistanceM": 8314.8,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922023,
+      "lon": 107.614486,
+      "cumDurationS": 716.6,
+      "cumDistanceM": 8363.7,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.922001,
+      "lon": 107.614327,
+      "cumDurationS": 718.3,
+      "cumDistanceM": 8381.5,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921985,
+      "lon": 107.614186,
+      "cumDurationS": 719.8,
+      "cumDistanceM": 8397.1,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921951,
+      "lon": 107.613924,
+      "cumDurationS": 722.6,
+      "cumDistanceM": 8426.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921931,
+      "lon": 107.613771,
+      "cumDurationS": 724.2,
+      "cumDistanceM": 8443.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921852,
+      "lon": 107.613116,
+      "cumDurationS": 731.3,
+      "cumDistanceM": 8516.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921844,
+      "lon": 107.613049,
+      "cumDurationS": 732,
+      "cumDistanceM": 8523.8,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921819,
+      "lon": 107.612835,
+      "cumDurationS": 734.3,
+      "cumDistanceM": 8547.6,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921807,
+      "lon": 107.612728,
+      "cumDurationS": 735.4,
+      "cumDistanceM": 8559.5,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921805,
+      "lon": 107.612705,
+      "cumDurationS": 735.7,
+      "cumDistanceM": 8562,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921782,
+      "lon": 107.612498,
+      "cumDurationS": 737.9,
+      "cumDistanceM": 8585,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921772,
+      "lon": 107.612406,
+      "cumDurationS": 738.9,
+      "cumDistanceM": 8595.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.92174,
+      "lon": 107.61212,
+      "cumDurationS": 742,
+      "cumDistanceM": 8627.1,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921725,
+      "lon": 107.612015,
+      "cumDurationS": 743.1,
+      "cumDistanceM": 8638.8,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921701,
+      "lon": 107.611822,
+      "cumDurationS": 745.2,
+      "cumDistanceM": 8660.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921663,
+      "lon": 107.6115,
+      "cumDurationS": 748.6,
+      "cumDistanceM": 8696.1,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921652,
+      "lon": 107.611421,
+      "cumDurationS": 749.5,
+      "cumDistanceM": 8704.9,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921632,
+      "lon": 107.611237,
+      "cumDurationS": 751.4,
+      "cumDistanceM": 8725.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921605,
+      "lon": 107.611025,
+      "cumDurationS": 753.6,
+      "cumDistanceM": 8749,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921585,
+      "lon": 107.610844,
+      "cumDurationS": 755.6,
+      "cumDistanceM": 8769.1,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921557,
+      "lon": 107.610631,
+      "cumDurationS": 757.8,
+      "cumDistanceM": 8792.9,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921534,
+      "lon": 107.610426,
+      "cumDurationS": 760.1,
+      "cumDistanceM": 8815.7,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.92151,
+      "lon": 107.610212,
+      "cumDurationS": 762.3,
+      "cumDistanceM": 8839.5,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921503,
+      "lon": 107.610146,
+      "cumDurationS": 763,
+      "cumDistanceM": 8846.8,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921482,
+      "lon": 107.609983,
+      "cumDurationS": 764.8,
+      "cumDistanceM": 8865,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921476,
+      "lon": 107.609937,
+      "cumDurationS": 765.3,
+      "cumDistanceM": 8870.1,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921461,
+      "lon": 107.609827,
+      "cumDurationS": 766.5,
+      "cumDistanceM": 8882.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921457,
+      "lon": 107.609799,
+      "cumDurationS": 766.8,
+      "cumDistanceM": 8885.5,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921412,
+      "lon": 107.60946,
+      "cumDurationS": 770.4,
+      "cumDistanceM": 8923.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921392,
+      "lon": 107.60928,
+      "cumDurationS": 772.4,
+      "cumDistanceM": 8943.3,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921368,
+      "lon": 107.609072,
+      "cumDurationS": 774.6,
+      "cumDistanceM": 8966.4,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921347,
+      "lon": 107.608891,
+      "cumDurationS": 776.5,
+      "cumDistanceM": 8986.6,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.921335,
+      "lon": 107.608792,
+      "cumDurationS": 777.6,
+      "cumDistanceM": 8997.6,
+      "roadName": "Jalan Asia Afrika"
+    },
+    {
+      "lat": -6.92123,
+      "lon": 107.608803,
+      "cumDurationS": 779.4,
+      "cumDistanceM": 9009.3,
+      "roadName": "Jalan Dr. Ir. Sukarno"
+    },
+    {
+      "lat": -6.920362,
+      "lon": 107.608909,
+      "cumDurationS": 793.9,
+      "cumDistanceM": 9106,
+      "roadName": "Jalan Dr. Ir. Sukarno"
+    },
+    {
+      "lat": -6.919974,
+      "lon": 107.608956,
+      "cumDurationS": 800.4,
+      "cumDistanceM": 9149.2,
+      "roadName": "Jalan Dr. Ir. Sukarno"
+    },
+    {
+      "lat": -6.919888,
+      "lon": 107.608966,
+      "cumDurationS": 801.9,
+      "cumDistanceM": 9158.8,
+      "roadName": "Jalan Dr. Ir. Sukarno"
+    },
+    {
+      "lat": -6.919726,
+      "lon": 107.608991,
+      "cumDurationS": 804.6,
+      "cumDistanceM": 9176.9,
+      "roadName": "Jalan Dr. Ir. Sukarno"
+    },
+    {
+      "lat": -6.919713,
+      "lon": 107.609886,
+      "cumDurationS": 821.5,
+      "cumDistanceM": 9275.9,
+      "roadName": "Jalan ABC"
+    },
+    {
+      "lat": -6.919713,
+      "lon": 107.609901,
+      "cumDurationS": 821.7,
+      "cumDistanceM": 9277.5,
+      "roadName": "Jalan ABC"
+    },
+    {
+      "lat": -6.919716,
+      "lon": 107.609975,
+      "cumDurationS": 823,
+      "cumDistanceM": 9285.7,
+      "roadName": "Jalan ABC"
+    },
+    {
+      "lat": -6.919584,
+      "lon": 107.609935,
+      "cumDurationS": 824.4,
+      "cumDistanceM": 9301,
+      "roadName": "Jalan Braga"
+    },
+    {
+      "lat": -6.918576,
+      "lon": 107.609632,
+      "cumDurationS": 834.9,
+      "cumDistanceM": 9417.3,
+      "roadName": "Jalan Braga"
+    },
+    {
+      "lat": -6.918119,
+      "lon": 107.609508,
+      "cumDurationS": 839.6,
+      "cumDistanceM": 9469.7,
+      "roadName": "Jalan Braga"
+    },
+    {
+      "lat": -6.917904,
+      "lon": 107.60945,
+      "cumDurationS": 841.8,
+      "cumDistanceM": 9494.3,
+      "roadName": "Jalan Braga"
+    },
+    {
+      "lat": -6.917837,
+      "lon": 107.60943,
+      "cumDurationS": 842.5,
+      "cumDistanceM": 9502.1,
+      "roadName": "Jalan Braga"
+    },
+    {
+      "lat": -6.917772,
+      "lon": 107.609413,
+      "cumDurationS": 843.1,
+      "cumDistanceM": 9509.3,
+      "roadName": "Jalan Braga"
+    }
+  ]
+}

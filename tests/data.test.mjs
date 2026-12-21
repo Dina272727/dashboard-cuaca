@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mergeHours,createLoader,latestOnly,selectHour} from '../src/data.mjs'
+import {mergeHours,createLoader,latestOnly,selectHour,rainAhead} from '../src/data.mjs'
 const place={id:'bdg',lat:-6.9,lon:107.6}
 const weather={latitude:-7,longitude:107.5,hourly:{time:[3600,7200],temperature_2m:[0,null]}}
 const air={latitude:-7.1,longitude:107.3,hourly:{time:[7200,3600],pm2_5:[10,0]}}
@@ -36,4 +36,14 @@ test('respons lama tidak boleh mengganti kota terbaru',async()=>{
  assert.equal(await run(Promise.resolve('Surabaya')),'Surabaya')
  resolve('Bandung')
  assert.equal(await slow,undefined)
+})
+test('rainAhead: hujan jam T diambil dari baris T+1 jam (Open-Meteo = jam sebelumnya)',()=>{
+ const H=3600000
+ const rows=[{placeId:'a',validUtc:H,rainPct:10,rainMm:0,tempC:20},{placeId:'b',validUtc:2*H,rainPct:90,rainMm:5},
+  {placeId:'a',validUtc:2*H,rainPct:40,rainMm:1.2,tempC:21}]
+ const out=rainAhead(rows)
+ assert.deepEqual([out[0].rainPct,out[0].rainMm,out[0].tempC],[40,1.2,20])
+ assert.equal(out[2].rainPct,null)
+ assert.equal(out[1].rainPct,null)
+ assert.equal(rows[0].rainPct,10)
 })

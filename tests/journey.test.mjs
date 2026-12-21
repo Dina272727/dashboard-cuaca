@@ -1,0 +1,368 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  JOURNEY_LIMITATIONS,
+  compareDepartures,
+  fallbackOriginDestination,
+  journey,
+  routeSamplePlaces,
+  sampleRoutePoints
+} from '../src/journey.mjs';
+import { initPlanner } from '../src/planner.mjs';
+
+const HOUR_MS = 3_600_000;
+const MIN_MS = 60_000;
+// 2026-12-22T06:00:00Z = 13:00 WIB
+const H13_UTC = Date.parse('2026-12-22T06:00:00.000Z');
+const H14_UTC = H13_UTC + HOUR_MS;
+const H15_UTC = H13_UTC + 2 * HOUR_MS;
+const H16_UTC = H13_UTC + 3 * HOUR_MS;
+
+function makeHour(placeId, validUtc, overrides = {}) {
+  return {
+    placeId,
+    validUtc,
+    source: 'open-meteo',
+    kind: 'forecast',
+    gridLat: -6.95,
+    gridLon: 107.62,
+    fetchedUtc: H13_UTC - HOUR_MS,
+    tempC: 25,
+    feelsC: 26,
+    rhPct: 75,
+    rainPct: 20,
+    rainMm: 0.2,
+    windKmh: 10,
+    windDeg: 180,
+    pm25: 22,
+    code: 3,
+    ...overrides
+  };
+}
+
+describe('T9 journey.mjs — sampleRoutePoints, journey, compareDepartures', () => {
+  it('memvalidasi berkas statis data/route.json beserta atribusi ODbL dan OSRM', () => {
+    const raw = fs.readFileSync(new URL('../data/route.json', import.meta.url), 'utf8');
+    const route = JSON.parse(raw);
+
+    assert.equal(route.id, 'telkom-braga');
+    assert.equal(route.profile, 'driving');
+    assert.ok(route.distanceM > 9000 && route.distanceM < 10000);
+    assert.ok(route.durationS > 600 && route.durationS < 1800);
+    assert.ok(Array.isArray(route.points) && route.points.length >= 10);
+    assert.equal(route.points[0].cumDurationS, 0);
+    assert.equal(route.points[route.points.length - 1].cumDurationS, route.durationS);
+    assert.match(route.source.attribution, /OpenStreetMap/i);
+    assert.match(route.source.attribution, /ODbL/i);
+    assert.match(route.source.url, /project-osrm\.org/i);
+
+    for (let i = 1; i < route.points.length; i++) {
+      assert.ok(route.points[i].cumDurationS >= route.points[i - 1].cumDurationS);
+    }
+
+    const samples = sampleRoutePoints(route, 8);
+    assert.equal(samples.length, 8);
+    assert.equal(samples[0].cumDurationS, 0);
+    assert.equal(samples[samples.length - 1].cumDurationS, route.durationS);
+  });
+
+  it('mengambil sampel berdasarkan waktu tempuh kumulatif, bukan jarak indeks geometri seragam', () => {
+    // Segmen 0->1 memakan 700 detik dari total 1000 detik; sisanya 3 segmen hanya 300 detik
+    const unevenRoute = {
+      id: 'uneven',
+      name: 'Uji Tidak Seragam',
+      zone: 'Asia/Jakarta',
+      durationS: 1000,
+      distanceM: 5000,
+      points: [
+        { lat: -6.97, lon: 107.63, cumDurationS: 0, cumDistanceM: 0, roadName: 'Ruas Lambat' },
+        { lat: -6.96, lon: 107.62, cumDurationS: 700, cumDistanceM: 1000, roadName: 'Ruas Lambat' },
+        { lat: -6.94, lon: 107.61, cumDurationS: 800, cumDistanceM: 2500, roadName: 'Ruas Cepat 1' },
+        { lat: -6.93, lon: 107.61, cumDurationS: 900, cumDistanceM: 3800, roadName: 'Ruas Cepat 2' },
+        { lat: -6.92, lon: 107.60, cumDurationS: 1000, cumDistanceM: 5000, roadName: 'Tujuan' }
+      ]
+    };
+
+    const samples = sampleRoutePoints(unevenRoute, 5);
+    assert.equal(samples.length, 5);
+    assert.deepEqual(
+      samples.map((s) => Math.round(s.cumDurationS)),
+      [0, 250, 500, 750, 1000]
+    );
+
+    // Pada t=250 dan t=500 harus berada di antara titik 0 (-6.97) dan titik 1 (-6.96)
+    assert.ok(samples[1].lat < -6.96 && samples[1].lat > -6.97);
+    assert.ok(samples[2].lat < -6.96 && samples[2].lat > -6.97);
+    // Pada t=750 berada di tengah titik 1 (-6.96) dan titik 2 (-6.94) => -6.95
+    assert.ok(Math.abs(samples[3].lat - -6.95) < 1e-4);
+  });
+
+  it('membaca interval prakiraan yang tepat ketika rute melintasi pergantian jam', () => {
+    const simpleRoute = {
+      id: 'cross-hour',
+      name: 'Telkom → Braga',
+      zone: 'Asia/Jakarta',
+      durationS: 1200, // 20 menit
+      distanceM: 9000,
+      points: [
+        { lat: -6.9688, lon: 107.6283, cumDurationS: 0, cumDistanceM: 0, roadName: 'Asal' },
+        { lat: -6.9430, lon: 107.6190, cumDurationS: 600, cumDistanceM: 4500, roadName: 'Tengah' },
+        { lat: -6.9177, lon: 107.6097, cumDurationS: 1200, cumDistanceM: 9000, roadName: 'Tujuan' }
+      ]
+    };
+
+    const places = routeSamplePlaces(simpleRoute, 3);
+    assert.equal(places.length, 3);
+
+    // Berangkat 13:50 WIB -> tiba +0 mnt (13:50 -> interval 13:00), +10 mnt (14:00 -> interval 14:00), +20 mnt (14:10 -> interval 14:00)
+    const departureUtc = H13_UTC + 50 * MIN_MS;
+    const hours = [
+      makeHour(places[0].id, H13_UTC, { rainPct: 15, rainMm: 0 }),
+      makeHour(places[0].id, H14_UTC, { rainPct: 80, rainMm: 4 }),
+      makeHour(places[1].id, H13_UTC, { rainPct: 20, rainMm: 0 }),
+      makeHour(places[1].id, H14_UTC, { rainPct: 65, rainMm: 2.1 }),
+      makeHour(places[2].id, H13_UTC, { rainPct: 10, rainMm: 0 }),
+      makeHour(places[2].id, H14_UTC, { rainPct: 70, rainMm: 3.0 })
+    ];
+
+    const segments = journey(simpleRoute, departureUtc, hours, { maxSamples: 3 });
+    assert.equal(segments.length, 3);
+    assert.equal(segments[0].intervalStartUtc, H13_UTC);
+    assert.equal(segments[0].rainPct, 15);
+    assert.equal(segments[1].intervalStartUtc, H14_UTC);
+    assert.equal(segments[1].rainPct, 65);
+    assert.equal(segments[2].intervalStartUtc, H14_UTC);
+    assert.equal(segments[2].rainPct, 70);
+  });
+
+  it('menandai titik tanpa prakiraan dan tidak menganggap nilai kosong sebagai nol', () => {
+    const route = {
+      id: 'missing-test',
+      name: 'Uji Kosong',
+      zone: 'Asia/Jakarta',
+      durationS: 600,
+      distanceM: 5000,
+      points: [
+        { lat: -6.9688, lon: 107.6283, cumDurationS: 0, cumDistanceM: 0, roadName: 'Asal' },
+        { lat: -6.9430, lon: 107.6190, cumDurationS: 300, cumDistanceM: 2500, roadName: 'Tengah' },
+        { lat: -6.9177, lon: 107.6097, cumDurationS: 600, cumDistanceM: 5000, roadName: 'Tujuan' }
+      ]
+    };
+
+    const places = routeSamplePlaces(route, 3);
+    const hours = [
+      makeHour(places[0].id, H13_UTC, { rainPct: 0, rainMm: 0 }),
+      // places[1] sengaja tidak ada datanya
+      makeHour(places[2].id, H13_UTC, { rainPct: null, rainMm: null })
+    ];
+
+    const segments = journey(route, H13_UTC, hours, { maxSamples: 3 });
+    assert.equal(segments[0].hasForecast, true);
+    assert.equal(segments[0].rainPct, 0);
+
+    assert.equal(segments[1].hasForecast, false);
+    assert.equal(segments[1].rainPct, null);
+    assert.ok(segments[1].missingReason);
+
+    assert.equal(segments[2].hasForecast, false);
+    assert.equal(segments[2].rainPct, null);
+    assert.ok(segments[2].missingReason);
+  });
+
+  it('membandingkan +0/+1/+2 jam memakai peluang tertinggi (bukan penjumlahan) dan tidak menobatkan cakupan tak lengkap sebagai terbaik', () => {
+    const route = {
+      id: 'compare-test',
+      name: 'Telkom → Braga',
+      zone: 'Asia/Jakarta',
+      durationS: 600,
+      distanceM: 5000,
+      points: [
+        { lat: -6.9688, lon: 107.6283, cumDurationS: 0, cumDistanceM: 0, roadName: 'Asal' },
+        { lat: -6.9430, lon: 107.6190, cumDurationS: 300, cumDistanceM: 2500, roadName: 'Tengah' },
+        { lat: -6.9177, lon: 107.6097, cumDurationS: 600, cumDistanceM: 5000, roadName: 'Tujuan' }
+      ]
+    };
+
+    const places = routeSamplePlaces(route, 3);
+    const hours = [
+      // +0 jam (13:00): lengkap, peluang 30, 45, 40 -> puncak 45% (bukan 115%)
+      makeHour(places[0].id, H13_UTC, { rainPct: 30, rainMm: 0.2 }),
+      makeHour(places[1].id, H13_UTC, { rainPct: 45, rainMm: 0.8 }),
+      makeHour(places[2].id, H13_UTC, { rainPct: 40, rainMm: 0.5 }),
+
+      // +1 jam (14:00): TIDAK LENGKAP (titik 2 hilang), peluang 5 dan 10 -> tidak boleh menang!
+      makeHour(places[0].id, H14_UTC, { rainPct: 5, rainMm: 0 }),
+      makeHour(places[1].id, H14_UTC, { rainPct: 10, rainMm: 0 }),
+
+      // +2 jam (15:00): lengkap, peluang 20, 25, 15 -> puncak 25% -> HARUS jadi terbaik!
+      makeHour(places[0].id, H15_UTC, { rainPct: 20, rainMm: 0.1 }),
+      makeHour(places[1].id, H15_UTC, { rainPct: 25, rainMm: 0.3 }),
+      makeHour(places[2].id, H15_UTC, { rainPct: 15, rainMm: 0 })
+    ];
+
+    const comparison = compareDepartures(route, H13_UTC, hours, [0, 1, 2], { maxSamples: 3 });
+    assert.equal(comparison.options.length, 3);
+
+    const opt0 = comparison.options[0];
+    const opt1 = comparison.options[1];
+    const opt2 = comparison.options[2];
+
+    assert.equal(opt0.peakRainPct, 45);
+    assert.equal(opt0.complete, true);
+    assert.equal(opt0.isBest, false);
+
+    assert.equal(opt1.peakRainPct, 10);
+    assert.equal(opt1.complete, false);
+    assert.equal(opt1.validSamples, 2);
+    assert.equal(opt1.totalSamples, 3);
+    assert.equal(opt1.isBest, false);
+
+    assert.equal(opt2.peakRainPct, 25);
+    assert.equal(opt2.complete, true);
+    assert.equal(opt2.isBest, true);
+    assert.equal(comparison.bestOption.offsetHours, 2);
+    assert.match(comparison.methodologyNote, /tertinggi/i);
+    assert.match(comparison.methodologyNote, /bukan penjumlahan/i);
+    assert.match(JOURNEY_LIMITATIONS, /profil mobil/i);
+  });
+
+  it('menggabungkan permintaan koordinat yang identik dan menyediakan fallback asal-tujuan bila rute gagal', () => {
+    const dupRoute = {
+      id: 'dup-coord',
+      name: 'Uji Duplikat',
+      zone: 'Asia/Jakarta',
+      durationS: 300,
+      distanceM: 100,
+      points: [
+        { lat: -6.9688, lon: 107.6283, cumDurationS: 0, cumDistanceM: 0, roadName: 'Titik A' },
+        { lat: -6.9688, lon: 107.6283, cumDurationS: 150, cumDistanceM: 0, roadName: 'Titik A' },
+        { lat: -6.9177, lon: 107.6097, cumDurationS: 300, cumDistanceM: 100, roadName: 'Titik B' }
+      ]
+    };
+
+    const places = routeSamplePlaces(dupRoute, 3);
+    assert.equal(places.length, 2); // dua koordinat sama digabung jadi satu permintaan
+
+    const origin = { id: 'origin', name: 'Telkom University', lat: -6.96877, lon: 107.62833, zone: 'Asia/Jakarta' };
+    const dest = { id: 'dest', name: 'Jalan Braga', lat: -6.9177, lon: 107.6097, zone: 'Asia/Jakarta' };
+    const fallback = fallbackOriginDestination(origin, dest, H13_UTC, [
+      makeHour('origin', H13_UTC, { rainPct: 30, rainMm: 0.4 }),
+      makeHour('dest', H13_UTC, { rainPct: 50, rainMm: 1.2 })
+    ]);
+
+    assert.equal(fallback.isFallback, true);
+    assert.equal(fallback.segments.length, 2);
+    assert.equal(fallback.segments[0].rainPct, 30);
+    assert.equal(fallback.segments[1].rainPct, 50);
+  });
+
+  it('tidak menobatkan pilihan terbaik bila semua opsi memiliki cakupan tidak lengkap', () => {
+    const route = {
+      id: 'all-incomplete',
+      name: 'Uji Tidak Lengkap',
+      zone: 'Asia/Jakarta',
+      durationS: 600,
+      distanceM: 5000,
+      points: [
+        { lat: -6.9688, lon: 107.6283, cumDurationS: 0, cumDistanceM: 0, roadName: 'Asal' },
+        { lat: -6.9177, lon: 107.6097, cumDurationS: 600, cumDistanceM: 5000, roadName: 'Tujuan' }
+      ]
+    };
+    const places = routeSamplePlaces(route, 2);
+    // Hanya titik asal yang punya data di semua jam
+    const hours = [
+      makeHour(places[0].id, H13_UTC, { rainPct: 10 }),
+      makeHour(places[0].id, H14_UTC, { rainPct: 5 }),
+      makeHour(places[0].id, H15_UTC, { rainPct: 15 })
+    ];
+
+    const comparison = compareDepartures(route, H13_UTC, hours, [0, 1, 2], { maxSamples: 2 });
+    assert.equal(comparison.bestOption, null);
+    assert.ok(comparison.options.every((o) => o.isBest === false && o.complete === false));
+    assert.match(comparison.summaryNote, /tidak ada pilihan yang dinobatkan terbaik/i);
+  });
+
+  it('rute asli data/route.json melintasi pergantian jam dengan tepat (berangkat 13:52 WIB -> tiba ~14:06 WIB)', () => {
+    const raw = fs.readFileSync(new URL('../data/route.json', import.meta.url), 'utf8');
+    const route = JSON.parse(raw);
+    const places = routeSamplePlaces(route, 8);
+    assert.ok(places.length <= 8 && places.length >= 2);
+
+    const hours = [];
+    for (const p of places) {
+      hours.push(makeHour(p.id, H13_UTC, { rainPct: 10, rainMm: 0 }));
+      hours.push(makeHour(p.id, H14_UTC, { rainPct: 75, rainMm: 3.5 }));
+      hours.push(makeHour(p.id, H15_UTC, { rainPct: 20, rainMm: 0.2 }));
+      hours.push(makeHour(p.id, H16_UTC, { rainPct: 15, rainMm: 0 }));
+    }
+
+    const depUtc = H13_UTC + 52 * MIN_MS; // 13:52 WIB
+    const comparison = compareDepartures(route, depUtc, hours, [0, 1, 2], { maxSamples: 8 });
+    const opt0 = comparison.options[0];
+    assert.equal(opt0.complete, true);
+    assert.equal(opt0.crossesHourBoundary, true);
+    assert.equal(opt0.segments[0].intervalStartUtc, H13_UTC);
+    assert.equal(opt0.segments[0].rainPct, 10);
+    assert.equal(opt0.segments[opt0.segments.length - 1].intervalStartUtc, H14_UTC);
+    assert.equal(opt0.segments[opt0.segments.length - 1].rainPct, 75);
+    assert.equal(opt0.peakRainPct, 75);
+    assert.equal(comparison.bestOption.offsetHours, 2); // 15:52->16:06 puncak 20%
+  });
+
+  it('initPlanner mengembalikan update({hours,places,view}) dan memanggil loadHours sekali tanpa panggilan ulang saat playback', async () => {
+    const raw = fs.readFileSync(new URL('../data/route.json', import.meta.url), 'utf8');
+    const route = JSON.parse(raw);
+
+    let loadCalls = 0;
+    let receivedPlaces = [];
+    const loadHours = async (places) => {
+      loadCalls += 1;
+      receivedPlaces = places;
+      return places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 20 }));
+    };
+
+    const dummyRoot = {};
+    const update = initPlanner(dummyRoot, dummyRoot, loadHours, { routeData: route });
+    assert.equal(typeof update, 'function');
+
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(loadCalls, 1);
+    assert.ok(receivedPlaces.length >= 2 && receivedPlaces.length <= 8);
+    assert.ok(receivedPlaces.every((p) => p.id && p.name && typeof p.lat === 'number' && typeof p.lon === 'number' && p.zone));
+
+    // Simulasikan 24 langkah playback time machine
+    const places = [{ id: 'bandung', name: 'Bandung', lat: -6.9175, lon: 107.6191, zone: 'Asia/Jakarta' }];
+    const hours = [makeHour('bandung', H13_UTC)];
+    for (let step = 0; step < 24; step++) {
+      update({
+        hours,
+        places,
+        view: { placeId: 'bandung', atUtc: H13_UTC + step * HOUR_MS, layer: 'temp', playing: true, speed: 3 }
+      });
+    }
+
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(loadCalls, 1);
+  });
+
+  it('initPlanner beralih ke fallback asal-tujuan bila pemuatan rute gagal', async () => {
+    let receivedPlaces = [];
+    const loadHours = async (places) => {
+      receivedPlaces = places;
+      return places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 30 }));
+    };
+
+    const update = initPlanner(null, {}, loadHours, {
+      fetchRoute: async () => {
+        throw new Error('Simulasi rute gagal');
+      }
+    });
+    assert.equal(typeof update, 'function');
+
+    await new Promise((r) => setTimeout(r, 15));
+    assert.equal(receivedPlaces.length, 2);
+    assert.match(receivedPlaces[0].name, /Telkom/i);
+    assert.match(receivedPlaces[1].name, /Braga/i);
+  });
+});

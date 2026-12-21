@@ -38,6 +38,16 @@ export function mergeHours(place,weather,air,fetchedUtc) {
 
 export const selectHour=(hours,id,t)=>hours.find(h=>h.placeId===id && h.validUtc===t) ?? null
 
+// Open-Meteo stores rain at T for the hour ending at T. Planners look forward,
+// so re-key it to the hour starting at T: rain for [T, T+1h) comes from row T+1h.
+export function rainAhead(hours) {
+  const at=new Map(hours.map(h=>[h.placeId+'@'+h.validUtc,h]))
+  return hours.map(h=>{
+    const next=at.get(h.placeId+'@'+(h.validUtc+3600000))
+    return {...h,rainPct:next?.rainPct ?? null,rainMm:next?.rainMm ?? null}
+  })
+}
+
 // Only the last request may publish UI changes, even if a previous one fails.
 export function latestOnly() {
   let ticket=0
