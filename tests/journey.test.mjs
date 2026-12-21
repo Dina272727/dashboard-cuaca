@@ -365,4 +365,61 @@ describe('T9 journey.mjs — sampleRoutePoints, journey, compareDepartures', () 
     assert.match(receivedPlaces[0].name, /Telkom/i);
     assert.match(receivedPlaces[1].name, /Braga/i);
   });
+
+  it('initPlanner menunda pengambilan data rute saat #perjalanan tersembunyi hingga event langit:page menampilkannya', async () => {
+    const raw = fs.readFileSync(new URL('../data/route.json', import.meta.url), 'utf8');
+    const route = JSON.parse(raw);
+
+    let routeFetchCalls = 0;
+    let loadCalls = 0;
+    const eventTarget = new EventTarget();
+    const hiddenJourneyRoot = { hidden: true };
+
+    const update = initPlanner(
+      null,
+      hiddenJourneyRoot,
+      async (places) => {
+        loadCalls += 1;
+        return places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 25 }));
+      },
+      {
+        eventTarget,
+        fetchRoute: async () => {
+          routeFetchCalls += 1;
+          return route;
+        }
+      }
+    );
+
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(routeFetchCalls, 0);
+    assert.equal(loadCalls, 0);
+
+    // Navigasi ke halaman lain tetap tidak memuat data rute
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'aktivitas' } }));
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(routeFetchCalls, 0);
+    assert.equal(loadCalls, 0);
+
+    // Tampilkan halaman perjalanan + kirim langit:page
+    hiddenJourneyRoot.hidden = false;
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'perjalanan' } }));
+    await new Promise((r) => setTimeout(r, 25));
+    assert.equal(routeFetchCalls, 1);
+    assert.equal(loadCalls, 1);
+
+    // Pindah keluar lalu kembali ke perjalanan tidak memicu fetch ganda
+    hiddenJourneyRoot.hidden = true;
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'jelajah' } }));
+    hiddenJourneyRoot.hidden = false;
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'perjalanan' } }));
+    update({
+      hours: [],
+      places: [],
+      view: { placeId: 'bandung', atUtc: H13_UTC, layer: 'tempC', playing: false, speed: 1 }
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(routeFetchCalls, 1);
+    assert.equal(loadCalls, 1);
+  });
 });
