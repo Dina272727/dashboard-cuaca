@@ -9,7 +9,12 @@ import {
   routeSamplePlaces,
   sampleRoutePoints
 } from '../src/journey.mjs';
-import { initPlanner } from '../src/planner.mjs';
+import {
+  dispatchShowWeather,
+  initPlanner,
+  prioritizeWindowReasons
+} from '../src/planner.mjs';
+import { evaluateActivity } from '../src/activity.mjs';
 
 const HOUR_MS = 3_600_000;
 const MIN_MS = 60_000;
@@ -364,5 +369,119 @@ describe('T9 journey.mjs — sampleRoutePoints, journey, compareDepartures', () 
     assert.equal(receivedPlaces.length, 2);
     assert.match(receivedPlaces[0].name, /Telkom/i);
     assert.match(receivedPlaces[1].name, /Braga/i);
+  });
+
+  it('initPlanner menunda pengambilan data rute saat #perjalanan tersembunyi hingga event langit:page menampilkannya', async () => {
+    const raw = fs.readFileSync(new URL('../data/route.json', import.meta.url), 'utf8');
+    const route = JSON.parse(raw);
+
+    let routeFetchCalls = 0;
+    let loadCalls = 0;
+    const eventTarget = new EventTarget();
+    const hiddenJourneyRoot = { hidden: true };
+
+    const update = initPlanner(
+      null,
+      hiddenJourneyRoot,
+      async (places) => {
+        loadCalls += 1;
+        return places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 25 }));
+      },
+      {
+        eventTarget,
+        fetchRoute: async () => {
+          routeFetchCalls += 1;
+          return route;
+        }
+      }
+    );
+
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(routeFetchCalls, 0);
+    assert.equal(loadCalls, 0);
+
+    // Navigasi ke halaman lain tetap tidak memuat data rute
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'aktivitas' } }));
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(routeFetchCalls, 0);
+    assert.equal(loadCalls, 0);
+
+    // Tampilkan halaman perjalanan + kirim langit:page
+    hiddenJourneyRoot.hidden = false;
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'perjalanan' } }));
+    await new Promise((r) => setTimeout(r, 25));
+    assert.equal(routeFetchCalls, 1);
+    assert.equal(loadCalls, 1);
+
+    // Pindah keluar lalu kembali ke perjalanan tidak memicu fetch ganda
+    hiddenJourneyRoot.hidden = true;
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'jelajah' } }));
+    hiddenJourneyRoot.hidden = false;
+    eventTarget.dispatchEvent(new CustomEvent('langit:page', { detail: { page: 'perjalanan' } }));
+    update({
+      hours: [],
+      places: [],
+      view: { placeId: 'bandung', atUtc: H13_UTC, layer: 'tempC', playing: false, speed: 1 }
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.equal(routeFetchCalls, 1);
+    assert.equal(loadCalls, 1);
+  });
+
+  it('A1: prioritizeWindowReasons menampilkan penyebab kehilangan poin lebih dulu pada skor di bawah 100', () => {
+    // 6 kriteria aktif, 5 lolos dan PM2.5 62,6 gagal <= 35 => skor 83,3
+    const report = evaluateActivity(
+      [
+        makeHour('bandung', Date.parse('2026-12-23T00:00:00.000Z'), {
+          rainPct: 2,
+          feelsC: 23.1,
+          windKmh: 2.2,
+          rhPct: 66,
+          pm25: 62.6
+        })
+      ],
+      {
+        placeId: 'bandung',
+        zone: 'Asia/Jakarta',
+        maxRainPct: 30,
+        minFeelsC: 18,
+        maxFeelsC: 30,
+        maxWindKmh: 20,
+        maxRhPct: 85,
+        maxPm25: 35,
+        daylightRange: [5, 18],
+        mandatory: ['rainPct']
+      },
+      1
+    );
+
+    assert.equal(report.windows.length, 1);
+    const win = report.windows[0];
+    assert.equal(win.score, 83.3);
+
+    const reasons = prioritizeWindowReasons(win, 3);
+    assert.equal(reasons.length, 3);
+    assert.equal(reasons[0].penalty, true);
+    assert.equal(reasons[0].key, 'pm25');
+    assert.match(reasons[0].text, /PM2\.5/i);
+    assert.match(reasons[0].text, /62,6/);
+    assert.match(reasons[0].text, /35/);
+    assert.equal(reasons[1].penalty, false);
+  });
+
+  it('Aktivitas ke Peta: dispatchShowWeather mengirim event langit:show-weather dengan detail {placeId, atUtc} UTC ms', () => {
+    const target = new EventTarget();
+    const received = [];
+    target.addEventListener('langit:show-weather', (e) => received.push(e.detail));
+
+    const ok = dispatchShowWeather(target, 'bandung', H13_UTC);
+    assert.equal(ok, true);
+    assert.equal(received.length, 1);
+    assert.deepEqual(received[0], { placeId: 'bandung', atUtc: H13_UTC });
+    assert.equal(Number.isInteger(received[0].atUtc), true);
+
+    assert.equal(dispatchShowWeather(target, '', H13_UTC), false);
+    assert.equal(dispatchShowWeather(target, 'bandung', Number.NaN), false);
+    assert.equal(received.length, 1);
   });
 });

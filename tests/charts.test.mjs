@@ -60,3 +60,69 @@ test('axisMax memakai nilai terbesar seluruh lokasi pada tanggal lokal agar sumb
   assert.equal(axisMax(hours, places, s.times, 'tempC'), 25 + 24 / 10);
   assert.equal(axisMax([], places, s.times, 'tempC'), null);
 });
+
+import { seriesStats, layoutLabels, centerText, emphasize } from '../src/charts.mjs';
+
+test('seriesStats: min, maks dan rata-rata hanya dari jam valid; seri memakai kemunculan pertama', () => {
+  const s = seriesStats([24, null, 22, 27, 27, undefined, 22]);
+  assert.deepEqual({ min: s.min, minIndex: s.minIndex, max: s.max, maxIndex: s.maxIndex, n: s.n },
+    { min: 22, minIndex: 2, max: 27, maxIndex: 3, n: 5 });
+  assert.equal(s.mean, (24 + 22 + 27 + 27 + 22) / 5);
+  const e = seriesStats([null, null]);
+  assert.equal(e.n, 0);
+  assert.equal(e.mean, null);
+  assert.equal(e.maxIndex, -1);
+});
+
+test('layoutLabels menjaga label di dalam area, membalik sisi dan menghindari tabrakan', () => {
+  const area = { left: 0, top: 0, right: 200, bottom: 100 };
+  const [top] = layoutLabels([{ id: 'max', x: 100, y: 5, w: 40, h: 14, side: 'above' }], area);
+  assert.ok(top.top >= area.top, 'label di tepi atas dibalik ke bawah titik');
+  assert.ok(top.top > 5);
+  const [edge] = layoutLabels([{ id: 'max', x: 198, y: 50, w: 40, h: 14, side: 'above' }], area);
+  assert.ok(edge.left + 40 <= area.right && edge.left >= area.left, 'tidak keluar tepi kanan');
+  const placed = layoutLabels([
+    { id: 'a', x: 100, y: 50, w: 60, h: 14, side: 'above' },
+    { id: 'b', x: 105, y: 50, w: 60, h: 14, side: 'above' },
+  ], area, [{ left: 0, top: 0, right: 30, bottom: 14 }]);
+  const [a, b] = placed;
+  const hit = (p, q) => p.left < q.left + 60 && q.left < p.left + 60 && p.top < q.top + 14 && q.top < p.top + 14;
+  assert.ok(!hit(a, b), 'dua label tidak bertumpuk');
+});
+
+test('centerText donat menyebut rentang terbanyak atau irisan yang disorot dari jam valid', () => {
+  const bins = [
+    { label: '0–<10', count: 2, pct: 25 }, { label: '10–<20', count: 6, pct: 75 },
+    { label: '20–<30', count: 0, pct: 0 }, { label: '30–<40', count: 0, pct: 0 }, { label: '≥40', count: 0, pct: 0 },
+  ];
+  assert.deepEqual(centerText(bins, 8), { value: '6', unit: 'dari 8 jam', caption: '10–<20 µg/m³' });
+  assert.deepEqual(centerText(bins, 8, 0), { value: '2', unit: 'dari 8 jam', caption: '0–<10 µg/m³' });
+  assert.deepEqual(centerText(bins, 0), { value: '—', unit: 'tanpa data', caption: 'PM2.5' });
+});
+
+test('emphasize meloloskan HTML lalu menebalkan angka bersatuan', () => {
+  assert.equal(emphasize('Pada 14.00 WIB, <b>A</b> 3,5 °C lebih hangat.'),
+    'Pada 14.00 WIB, &#60;b&#62;A&#60;/b&#62; <strong>3,5 °C</strong> lebih hangat.');
+  assert.equal(emphasize('27,0 poin persen dan 79,0 µg/m³'),
+    '<strong>27,0 poin persen</strong> dan <strong>79,0 µg/m³</strong>');
+});
+
+import { headline } from '../src/charts.mjs';
+
+test('headline membuang awalan jam dan mengawali dengan huruf kapital', () => {
+  assert.equal(headline('Pada 14.00 WIB, peluang hujan di Jakarta 27,0 poin persen lebih tinggi.'),
+    'Peluang hujan di Jakarta 27,0 poin persen lebih tinggi.');
+  assert.equal(headline('Jakarta lebih hangat.'), 'Jakarta lebih hangat.');
+});
+
+import { nextSelection } from '../src/charts.mjs';
+
+test('nextSelection: lokasi aktif selalu acuan nomor 1, juga bila sudah terpilih', () => {
+  const ids = ['bdg', 'jkt', 'sby', 'ygy', 'smg'];
+  assert.deepEqual(nextSelection(['sby', 'bdg', 'jkt'], 'bdg', ids), ['bdg', 'sby', 'jkt'], 'sudah terpilih dipindah ke depan');
+  assert.deepEqual(nextSelection(['sby', 'jkt'], 'bdg', ids), ['bdg', 'sby', 'jkt'], 'belum terpilih ditambahkan di depan');
+  assert.deepEqual(nextSelection(['sby', 'jkt', 'ygy', 'smg'], 'bdg', ids), ['bdg', 'sby', 'jkt', 'ygy'], 'tetap maksimal empat');
+  assert.deepEqual(nextSelection([], 'sby', ids), ['sby', 'bdg', 'jkt'], 'awal: aktif ditambah dua lokasi pertama');
+  assert.deepEqual(nextSelection(['bdg', 'hilang'], 'bdg', ids), ['bdg', 'jkt', 'sby'], 'lokasi tak dikenal dibuang lalu dilengkapi');
+  assert.deepEqual(nextSelection(['bdg', 'jkt'], 'tidak-ada', ids), ['bdg', 'jkt'], 'lokasi aktif tak dikenal tidak mengubah pilihan');
+});

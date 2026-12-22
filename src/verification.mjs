@@ -133,6 +133,25 @@ export function isSufficient(pairs) {
 export const inPeriod = (rows, { fromUtc, toUtc }) =>
   rows.filter((r) => r.validUtc >= fromUtc && r.validUtc < toUtc);
 
+// Input is the validated, single-provider, single-horizon output of unpack().
+// Use the same UTC targets for every station in this comparison.
+export function compareStations(pairs, ids) {
+  const groups = ids.map(id => {
+    const byHour = new Map(pairs.filter(p => p.stationId === id).map(p => [p.validUtc, p]));
+    return { id, byHour };
+  }).filter(group => isSufficient([...group.byHour.values()]));
+  if (groups.length < 2) return [];
+  const common = [...groups[0].byHour.keys()].filter(t => groups.every(g => g.byHour.has(t)));
+  if (!isSufficient(common.map(t => groups[0].byHour.get(t)))) return [];
+  const rows = groups.map(({ id, byHour }) => ({
+    id, ...metrics(common.map(t => byHour.get(t))),
+  })).sort((a, b) => a.mae - b.mae);
+  rows.forEach((row, i) => {
+    row.rank = i && row.mae.toFixed(2) === rows[i - 1].mae.toFixed(2) ? rows[i - 1].rank : i + 1;
+  });
+  return rows;
+}
+
 /** Matriks galat per jam lokal (0–23) di zona IANA stasiun. */
 export function hourMatrix(pairs, zone) {
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', hourCycle: 'h23' });

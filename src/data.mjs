@@ -23,7 +23,10 @@ function read(data,key,i) {
 export function mergeHours(place,weather,air,fetchedUtc) {
   const w=hoursByTime(weather), a=hoursByTime(air)
   return [...new Set([...w.keys(),...a.keys()])].sort((x,y)=>x-y).map(validUtc=>{
+    const dayIndex=weather?.daily?.time?.findIndex(start=>validUtc>=start*1000 && validUtc<(start+86400)*1000)
+    const sunset=weather?.daily?.sunset?.[dayIndex]
     const row={
+      sunsetUtc:Number.isFinite(sunset)?sunset*1000:null,
       placeId:place.id, validUtc, fetchedUtc:weather?.received ?? air?.received ?? fetchedUtc,
       airFetchedUtc:air?.received ?? null,
       source:'Open-Meteo', kind:'model', zone:weather?.timezone || air?.timezone || place.zone,
@@ -75,6 +78,7 @@ export function createLoader(request=fetch) {
         latitude:missing.map(p=>p.lat).join(','),longitude:missing.map(p=>p.lon).join(','),
         timezone:'auto', timeformat:'unixtime', hourly:variables, past_days:past,forecast_days:days
       })
+      if (source==='weather') params.set('daily','sunset')
       const response=await request(base+'?'+params,{signal:AbortSignal.timeout(12000)})
       if (!response.ok) throw Error(source)
       const body=await response.json()

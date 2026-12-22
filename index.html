@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Langit · Peta Cuaca Indonesia</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="Peta cuaca per jam untuk kota-kota di Indonesia: suhu, hujan, angin, PM2.5, perbandingan kota, dan seberapa akurat prakiraan kemarin.">
+  <meta name="theme-color" content="#eef1f3">
+  <link rel="icon" href="assets/langit-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400..800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -17,13 +22,13 @@
     <symbol id="i-locate" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4 M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><path d="M17 17l5 5 M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 11v6m0-10v.3 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></symbol>
-    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C10 6 5 11 5 15a7 7 0 1 0 14 0c0-4-5-9-7-13 M9 15q0 2 2 2"/></symbol>
-    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M6 14a4 4 0 1 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1 1 6 M9 13l-2 6m6-4-2 7m6-9-2 6"/></symbol>
-    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M2 8h10a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 0-3-3 M2 16h10a3 3 0 1 1-3 3"/></symbol>
-    <symbol id="i-dust" viewBox="0 0 24 24"><path d="M2 8h10m4 0h5M6 12h14M3 16h3m4 0h11M9 4h6m-8 16h9"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3 6.6 12.2a6.3 6.3 0 1 0 10.8 0Z M8 16h8"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M4 6h16 M8 10l-2.5 6 M13.5 10 11 16 M19 10l-2.5 6 M10 19l-1 2"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M5 21V3 M5 4.5l15 2v7l-15 2 M10.5 5.2v9.6 M15.5 5.9v8.2"/></symbol>
+    <symbol id="i-dust" viewBox="0 0 24 24"><path d="M5 6h1M11 4h1M18 6h1M8 11h1M15 10h1M4 15h1M12 14h1M19 15h1M7 20h1M15 19h1"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
     <symbol id="i-time" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2"/></symbol>
-    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M8 7V3h13v13h-4 M3 8h13v13H3Z"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></symbol>
@@ -32,24 +37,28 @@
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4"/></symbol>
   </defs></svg>
   <header class="top"><div class="wrap">
-    <a href="#jelajah" class="brand"><svg width="42" height="40" viewBox="0 0 42 40" aria-hidden="true"><circle cx="28" cy="12" r="10" fill="#ffb635"/><path fill="#00877f" d="M3 24A12 12 0 0 1 25 13a11 11 0 1 1 5 21H6a3 3 0 1 1 0-6h14a2 2 0 1 0 0-4Z"/><path fill="#44b8bd" d="M0 23a12 12 0 0 1 24 0Z"/></svg>Langit</a>
+    <a href="#jelajah" class="brand"><img src="assets/langit-mark.svg" width="34" height="34" alt="">Langit</a>
     <nav aria-label="Navigasi utama"><a href="#jelajah">Jelajah</a><a href="#bandingkan">Bandingkan</a><a href="#aktivitas">Aktivitas</a><a href="#perjalanan">Perjalanan</a><a href="#evaluasi">Evaluasi</a></nav>
-    <a href="#sumber" class="source-link"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Sumber data</a>
+    <a href="#sumber" class="source-link"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Tentang</a>
   </div></header>
-  <main class="wrap" id="jelajah">
+  <main class="wrap" tabindex="-1">
+    <div id="notice" role="status" hidden><span></span><button id="retry">Coba lagi</button></div>
+    <div data-page="jelajah">
     <div class="heading">
       <div><h1>Peta cuaca</h1><div class="stamp"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> <span id="date"></span> <span id="kind">Prakiraan</span></div></div>
       <div class="tools">
         <button id="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Cari lokasi</button>
         <button id="locate" title="Lokasi saya" aria-label="Lokasi saya"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg></button>
+        <button id="share">Bagikan</button>
         <select id="scope" aria-label="Wilayah pemantauan"><option value="5">Pulau Jawa</option><option value="10">Indonesia</option></select>
       </div>
     </div>
-    <div id="notice" role="status" hidden><span></span><button id="retry">Coba lagi</button></div>
+    <div id="explorer">
     <div class="hero">
       <section id="conditions" class="panel" aria-label="Prakiraan titik terpilih">
+        <div id="atmosphere" aria-hidden="true"><div class="mist"></div><div class="showers"></div></div>
         <div class="citypick"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><select id="city" aria-label="Pilih lokasi"></select></div>
-        <div class="reading"><div><div id="temperature">—</div><strong id="weather">Memuat…</strong></div><div id="art"></div></div>
+        <div class="reading"><div><div id="temperature">—</div><strong id="weather">Memuat…</strong></div></div>
         <div id="feels"></div>
         <div class="stats"><div><svg class="ic" aria-hidden="true"><use href="#i-drop"/></svg><span>Kelembapan</span><b id="rhPct">—</b></div><div><svg class="ic" aria-hidden="true"><use href="#i-wind"/></svg><span>Angin</span><b id="windKmh">—</b></div><div><svg class="ic" aria-hidden="true"><use href="#i-rain"/></svg><span>Peluang hujan</span><b id="rainPct">—</b></div><div><svg class="ic" aria-hidden="true"><use href="#i-dust"/></svg><span>PM2.5</span><b id="pm25">—</b></div></div>
         <button id="detail">Detail lokasi &amp; model <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
@@ -57,8 +66,17 @@
       <section class="map-shell" aria-label="Peta titik cuaca">
         <div id="map"></div>
         <div class="layer"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><select id="layer" aria-label="Lapisan peta"></select></div>
-        <button id="fit" aria-label="Lihat semua titik" title="Lihat semua titik"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button>
-        <div id="scale"></div>
+        <button id="fit" aria-label="Lihat semua titik" title="Lihat semua titik"><svg class="ic" aria-hidden="true"><use href="#i-locate"/></svg></button>
+        <button id="expand" aria-label="Peta layar penuh" aria-pressed="false" title="Peta layar penuh"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button>
+        <button id="scale" aria-label="Pengaturan dan keterangan lapisan"></button>
+        <button id="field-detail" hidden>Muat detail area</button>
+        <button id="map-locations">Lokasi</button>
+        <div id="grid-status" role="status"></div>
+        <section id="map-detail" aria-label="Cuaca di titik pilihan" hidden>
+          <div class="probe-head"><strong id="probe-place"></strong><button id="pin-close" aria-label="Tutup ringkasan"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <p id="probe-reading"></p><dl id="probe-hours"></dl>
+          <button id="pin-info">Detail lokasi &amp; model</button>
+        </section>
         <div id="map-error" role="status"></div>
       </section>
     </div>
@@ -77,14 +95,30 @@
       </div>
       <div id="strip"></div>
     </section>
+    </div>
     <details id="list" class="panel"><summary>Daftar lokasi dan angka pada peta</summary><div></div></details>
-    <section id="insights"></section>
-    <section id="bandingkan"></section>
-    <section id="aktivitas"></section>
-    <section id="perjalanan"></section>
-    <section id="evaluasi"></section>
+    </div>
+    <div id="context" class="heading" hidden>
+      <div><h1 id="page-title"></h1><div class="stamp" id="page-date"></div></div>
+      <div class="tools">
+        <select id="page-city" aria-label="Lokasi aktif"></select>
+        <select id="page-hour" aria-label="Tanggal dan waktu aktif"></select>
+      </div>
+    </div>
+    <div data-page="bandingkan" hidden>
+      <section id="bandingkan"></section>
+      <section id="insights"></section>
+    </div>
+    <div data-page="aktivitas" hidden><section id="aktivitas"></section></div>
+    <div data-page="perjalanan" hidden><section id="perjalanan"></section></div>
+    <div data-page="evaluasi" hidden><section id="evaluasi"></section></div>
+    <div data-page="sumber" hidden>
+    <div class="heading"><h1>Tentang Langit</h1></div>
+    <div class="about-grid">
     <footer id="sumber" class="panel">
       <h2>Sumber &amp; metode</h2>
+      <p>Langit menampilkan prakiraan di lokasi pilihan serta membandingkannya dengan data pengamatan historis di stasiun bandara. Evaluasi hanya mencakup suhu di stasiun yang memiliki pasangan data.</p>
+      <p>Warna peta memperkirakan kondisi di antara sampel model dengan interpolasi bilinear. Grid Indonesia memakai 144 titik berjarak sekitar 333 km, sedangkan grid Jawa memakai 78 titik berjarak sekitar 100 km. Peta mengambil titik lebih rapat ketika diperbesar. Pilih legenda untuk memeriksa cakupan. Angka pin menggunakan permintaan terpisah untuk koordinat masing-masing lokasi.</p>
       <p>Setiap pin mewakili satu titik model. Koordinat berdekatan dapat berbagi grid. Data kemarin juga berasal dari model. Nilai hujan mewakili satu jam sebelum waktu yang ditampilkan; pada Aktivitas dan Perjalanan, hujan dibaca untuk jam yang sedang dijalani. Tanda — berarti nilai tidak tersedia.</p>
       <p>Cuaca · <a href="https://open-meteo.com/en/docs">Open-Meteo — https://open-meteo.com/en/docs</a></p>
       <p>PM2.5 · <a href="https://open-meteo.com/en/docs/air-quality-api">CAMS melalui Open-Meteo — https://open-meteo.com/en/docs/air-quality-api</a> · grid global sekitar 45 km.</p>
@@ -92,6 +126,15 @@
       <p>Rute · <a href="https://project-osrm.org/">Project OSRM — https://project-osrm.org/</a>, disimpan statis di data/route.json</p>
       <p><a href="https://open-meteo.com/en/docs/geocoding-api">Pencarian Open-Meteo / GeoNames</a> · <a href="https://www.openstreetmap.org/copyright">© Kontributor OpenStreetMap</a> · <a href="https://leafletjs.com/">Leaflet</a> · <a href="https://creativecommons.org/licenses/by/4.0/">Lisensi data Open-Meteo CC BY 4.0</a></p>
     </footer>
+    <aside class="panel team">
+      <img src="assets/langit-mark.svg" alt="" width="52" height="52">
+      <h2>Tim Langit</h2>
+      <p>Visualisasi Data · CAK4XBB3<br>Fakultas Informatika, Telkom University</p>
+      <ul><li>Jian Hazel Sitorus</li><li>Al Madinatul Munawara</li><li>Auliya Marifah</li><li>Mikhael Restu Mahardhika</li><li>Mauliani Rahma Fazwat</li></ul>
+    </aside>
+    </div>
+    </div>
+    <div class="colophon"><span>Langit · Peta cuaca Indonesia</span><a href="#sumber">Sumber &amp; metode ↗</a></div>
   </main>
   <dialog id="modal" aria-labelledby="dialog-title"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" aria-label="Tutup"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="content"></div></dialog>
 </body>

@@ -1,4 +1,6 @@
 import {frameAt} from './time.mjs'
+import {colors,swatches} from './field.mjs'
+import {initOverlay} from './weather-overlay.mjs'
 
 export const layers={
   tempC:['Suhu','°C',[18,22,26,30,34]],
@@ -8,16 +10,26 @@ export const layers={
   rhPct:['Kelembapan','%',[20,40,60,80,90]],
   pm25:['PM2.5','µg/m³',[0,10,20,30,40]]
 }
-const colors=['#357ed4','#00a7a6','#eca521','#f87837','#d34760']
 export function mapPoints(places,hours,view) {
   const frame=frameAt(hours,view)
   const [,unit,limits]=layers[view.layer]
+  const color=swatches(view.layer,limits)
   return places.map(place=>{
     const h=frame.find(h=>h.placeId===place.id)
     const value=h?.[view.layer]??null
     return {...place,unit,value,wind:h?.windDeg,
-      color:value===null?'#8190a0':colors[Math.max(0,limits.findLastIndex(x=>value>=x))]}
+      color:value===null?'#8190a0':'rgb('+color(value).join(',')+')'}
   })
+}
+export function clusterPoints(points){
+  const groups=[]
+  for(const point of points){
+    const group=groups.find(group=>group.every(other=>
+      Math.abs(point.x-other.x)<84 && Math.abs(point.y-other.y)<55))
+    if(group) group.push(point)
+    else groups.push([point])
+  }
+  return groups
 }
 export function initMap(root,select,add) {
   const L=window.L
@@ -32,49 +44,86 @@ export function initMap(root,select,add) {
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).on('tileerror',()=>notice.textContent='Sebagian peta gagal dimuat. Daftar lokasi tetap tersedia.').addTo(map)
-  const markers=new Map()
+  const markers=new Map(),clusters=new Map()
+  const overlay=initOverlay(map,root,layers)
   let last,points=[],active
   function fit(){
-    if(points.length) map.fitBounds(points.map(p=>[p.lat,p.lon]),{
-      paddingTopLeft:[Math.min(72,root.clientWidth*.15),100],
-      paddingBottomRight:[Math.min(72,root.clientWidth*.15),90],maxZoom:10,animate:false})
+    if(points.length) fitPoints(points,10)
+  }
+  function fitPoints(items,maxZoom){
+    const sides=Math.min(80,root.clientWidth*.17)
+    map.fitBounds(items.map(p=>[p.lat,p.lon]),{
+      paddingTopLeft:[sides,130],
+      paddingBottomRight:[sides,Math.min(132,root.clientHeight*.34)],maxZoom,animate:false})
   }
   document.querySelector('#fit').onclick=fit
   map.on('click',({latlng})=>add(latlng.lat,latlng.lng))
-  function declutter(){
-    const shown=[]
-    for(const p of [...points].sort((a,b)=>Number(b.id===active)-Number(a.id===active))){
-      const xy=map.latLngToContainerPoint([p.lat,p.lon])
-      const pin=markers.get(p.id)?.getElement()
-      const overlaps=y=>shown.some(v=>Math.abs(xy.x-v.x)<90 && Math.abs(y-v.y)<61)
-      const south=['bandung','yogyakarta','telkom','denpasar'].includes(p.id)
-      let below=south || xy.y<100
-      if(overlaps(xy.y+(below?36:-36))) below=!below
-      const y=xy.y+(below?36:-36)
-      const small=overlaps(y) && p.id!==active
-      pin?.classList.toggle('below',below)
-      pin?.classList.toggle('compact',small)
-      if(!small) shown.push({x:xy.x,y})
+  function distribute(){
+    if(!map.getSize().x || !points.length) return
+    const groups=clusterPoints(points.map(p=>{
+      const {x,y}=map.latLngToContainerPoint([p.lat,p.lon])
+      return {...p,x,y}
+    }))
+    const rendered=new Set()
+    for(const group of groups){
+      if(group.length===1){
+        const [p]=group,m=markers.get(p.id)
+        if(!m) continue
+        if(!map.hasLayer(m)) m.addTo(map)
+        const pin=m.getElement()
+        const nearTop=p.y<120
+        const south=['bandung','yogyakarta','telkom','denpasar'].includes(p.id)
+        pin.classList.toggle('below',nearTop || (south&&p.y<root.clientHeight-125))
+        const labelWidth=pin.querySelector('.badge').offsetWidth/2
+        const offset=Math.max(labelWidth+5,Math.min(root.clientWidth-labelWidth-5,p.x))-p.x
+        pin.style.setProperty('--label-offset',Math.abs(offset)<=65?offset+'px':'0px')
+        pin.setAttribute('aria-label',p.name+' '+(p.value??'tidak tersedia')+' '+p.unit)
+        continue
+      }
+      for(const p of group) markers.get(p.id)?.remove()
+      const id=group.map(p=>p.id).join('|')
+      rendered.add(id)
+      let marker=clusters.get(id)
+      if(!marker){
+        const avg=k=>group.reduce((sum,p)=>sum+p[k],0)/group.length
+        const title=group.length+' lokasi. Perbesar: '+group.map(p=>p.name).join(', ')
+        const icon=L.divIcon({className:'weather-cluster',
+          html:'<span aria-hidden="true">'+group.length+'</span>',iconSize:[36,36]})
+        marker=L.marker([avg('lat'),avg('lon')],{icon,title,zIndexOffset:1050}).addTo(map)
+        marker.getElement().setAttribute('aria-label',title)
+        marker.on('click',()=>{
+          const zoom=map.getZoom()
+          fitPoints(group,Math.min(16,zoom+2))
+          if(map.getZoom()<=zoom) document.querySelector('#map-locations').click()
+        })
+        clusters.set(id,marker)
+      }
+      marker.getElement().classList.toggle('has-active',group.some(p=>p.id===active))
+    }
+    for(const [id,marker] of clusters){
+      if(!rendered.has(id)){marker.remove();clusters.delete(id)}
     }
   }
-  map.on('zoomend',declutter)
+  map.on('moveend',distribute)
   let width=root.clientWidth
   new ResizeObserver(()=>{
-    map.invalidateSize({pan:false})
+    if(!root.clientWidth) return
+    map.invalidateSize({pan:true,animate:false})
     if(width!==root.clientWidth) fit()
     width=root.clientWidth
   }).observe(root)
   return (places,hours,view,refit=false)=>{
+    if(root.clientWidth && !map.getSize().x) map.invalidateSize({pan:false,animate:false})
     points=mapPoints(places,hours,view)
     active=view.placeId
     if (!last || refit) fit()
     const current=points.find(p=>p.id===active)
     if(last && last!==active && current && !refit) {
-      const xy=map.latLngToContainerPoint([current.lat,current.lon])
-      const size=map.getSize()
-      if(xy.x<60||xy.y<85||xy.x>size.x-60||xy.y>size.y-55) map.panTo([current.lat,current.lon],{animate:false})
+      map.panTo([current.lat,current.lon],{animate:false})
     }
     last=active
+    overlay(view)
+    document.querySelector('#map-locations').textContent=points.length+' lokasi'
     for(const [id,m] of markers) if(!points.some(p=>p.id===id)){m.remove();markers.delete(id)}
     for(const p of points){
       const html=document.createElement('div')
@@ -84,10 +133,12 @@ export function initMap(root,select,add) {
       name.textContent=p.name
       const suffix=view.layer==='tempC'?'°':view.layer==='rainPct'||view.layer==='rhPct'?'%':''
       value.textContent=p.value===null?'–':Number(p.value.toFixed(1)).toLocaleString('id-ID')+suffix
-      if(view.layer==='windKmh'&&p.wind!=null){
+      if(view.layer==='windKmh'&&p.wind!=null&&p.value>0){
         const arrow=document.createElement('i')
         arrow.textContent='↑'
-        arrow.style.transform='rotate('+(p.wind+180)+'deg)'
+        arrow.style.setProperty('--bearing',(p.wind+180)+'deg')
+        arrow.style.transform='rotate(var(--bearing))'
+        arrow.title='Angin dari '+p.wind+'°'
         value.prepend(arrow)
       }
       html.append(value,name)
@@ -102,15 +153,16 @@ export function initMap(root,select,add) {
       const icon=L.divIcon({className:'weather-pin',html,iconSize:[0,0]})
       let marker=markers.get(p.id)
       if(!marker){
-        marker=L.marker([p.lat,p.lon],{icon,title:p.name}).addTo(map).on('click',()=>select(p.id))
+        marker=L.marker([p.lat,p.lon],{icon,title:p.name}).on('click',()=>select(p.id))
         markers.set(p.id,marker)
       }else marker.setIcon(icon)
       marker.setZIndexOffset(p.id===active?1000:0)
-      marker.getElement().setAttribute('aria-label',p.name+' '+(p.value??'tidak tersedia')+' '+p.unit)
     }
-    declutter()
+    distribute()
     const [label,unit,limits]=layers[view.layer]
-    document.querySelector('#scale').innerHTML='<strong>'+label+' ('+unit+')</strong><div>'+limits.map((v,i)=>
-      '<span style="border-color:'+colors[i]+'">'+(i===0?'&lt;'+limits[1]:v+'+')+'</span>').join('')+'</div>'
+    const scale=document.querySelector('#scale')
+    scale.style.setProperty('--ramp','linear-gradient(90deg,'+colors[view.layer].join(',')+')')
+    scale.innerHTML='<strong>'+label+' ('+unit+')</strong><div>'+limits.map((v,i)=>
+      '<span>'+(i===0&&v>0?'≤':'')+v+(i===limits.length-1?'+':'')+'</span>').join('')+'</div>'
   }
 }

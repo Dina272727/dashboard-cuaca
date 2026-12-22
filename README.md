@@ -2,18 +2,28 @@
 
 > Dashboard interaktif prakiraan cuaca dan PM2.5 per jam untuk kota-kota di Indonesia dari Open-Meteo, dilengkapi evaluasi akurasi prakiraan terhadap pengamatan bandara NOAA.
 
-🌐 Demo: https://dashboard-cuaca-sigma.vercel.app
+🌐 [Demo publik](https://dashboard-cuaca-sigma.vercel.app/) · Versi yang diperiksa pada 21 Desember 2026 berasal dari PR #1. Desain baru dan peta galat stasiun tersedia di branch lokal ini.
 
-## Isi Dashboard
-- Chart 1: Garis "Kapan paling panas?" — suhu (atau PM2.5) per jam pada tanggal terpilih untuk 1–4 kota, dengan penanda jam aktif.
-- Chart 2: Batang horizontal "Di mana lebih panas pada jam yang sama?" — suhu atau PM2.5 antarkota pada satu jam, sumbu mulai dari nol.
-- Chart 3: Donat "Berapa jam PM2.5 berada di tiap rentang?" — jumlah jam prakiraan PM2.5 per rentang 10 µg/m³ (0–10, 10–20, 20–30, 30–40, ≥40), dihitung dari jam yang datanya ada.
-- Chart 4: Garis "Seberapa jauh prakiraan kemarin meleset?" — suhu prakiraan 24 jam sebelumnya dibandingkan suhu METAR di enam bandara, beserta MAE, bias dan RMSE.
-- Peta Leaflet: titik suhu, kelembapan, peluang dan curah hujan, angin, serta PM2.5 untuk 5 kota di Jawa atau 10 kota di Indonesia, ditambah pencarian lokasi dan klik peta.
-- Fitur interaktif: tooltip Chart.js, dropdown kota/lapisan/stasiun, penggeser waktu per jam (kemarin–lusa) dengan putar, jeda dan kecepatan 1×/3×/6×, pilihan 2–4 kota untuk dibandingkan, klik legenda donat, klik peringkat ekstrem dan kalimat temuan untuk menyorot kota, tabel data yang bisa dibuka.
-- Fitur tambahan: rekomendasi jam terbaik untuk aktivitas luar ruang dan prakiraan hujan sepanjang rute Telkom University → Jalan Braga.
-- Animasi: animasi entrance dan transisi Chart.js, pemutaran waktu per jam yang menggerakkan peta, kartu dan grafik bersamaan, serta ikon cuaca melayang. Animasi grafik dan ikon dimatikan bila perangkat meminta pengurangan gerak; pemutaran waktu hanya berjalan saat pengguna menekan Putar.
-- Tampilan ambien: warna kartu utama mengikuti kondisi cuaca serta siang/malam pada jam terpilih.
+## Menjelajahi Langit
+
+Navigasi tetap di atas layar. Pilihan lokasi dan waktu bertahan saat berpindah halaman dalam tab yang sama. Setiap halaman bisa dibuka langsung lewat alamatnya.
+
+- **Jelajah** (`#jelajah`) menampilkan gradasi cuaca dan lima kota Jawa atau sepuluh kota Indonesia. Ketuk kelompok pin untuk memperbesar, atau buka tombol **lokasi** untuk melihat semua angka. Ketuk peta atau pin untuk membuka ringkasan titik dan suhu tiga jam berikutnya. Tombol **Bagikan** menyiapkan tautan berisi wilayah, lapisan, dan jam absolut. Koordinat titik tambahan hanya disertakan jika dipilih secara eksplisit.
+- **Bandingkan** (`#bandingkan`) memperlihatkan selisih dua sampai empat kota terhadap kota nomor satu. Area berwarna, minimum, maksimum dan rata-rata pada grafik garis mengikuti kota acuan. Grafik batang mulai dari nol dan menunjukkan rata-rata lintas kota pada jam terpilih. Angka di tengah donat menghitung jam pada rentang PM2.5 dominan atau pilihan pengguna. Klik temuan untuk menyorot buktinya.
+- **Aktivitas** (`#aktivitas`) mengurutkan pilihan waktu berdasarkan aktivitas, durasi dan kondisi prakiraan. Kartu mengutamakan alasan pengurangan skor. Ketuk **Lihat di peta** untuk membuka kondisi di awal waktu yang direkomendasikan.
+- **Perjalanan** (`#perjalanan`) membandingkan tiga waktu berangkat pada rute tetap Telkom University–Jalan Braga. Warna segmen dan delapan pin mewakili peluang hujan saat melewati titik tersebut. Gunakan Putar atau geser posisi kendaraan. Durasi mengikuti rute statis tanpa data lalu lintas langsung.
+- **Evaluasi** (`#evaluasi`) membandingkan prakiraan suhu 24 jam dengan METAR di enam bandara selama 7 atau 30 hari. Ringkasan menampilkan rata-rata galat absolut (MAE), bias dan profil per jam. Peta mengurutkan MAE pada jam UTC yang sama di semua stasiun yang memenuhi syarat. Diperlukan minimal 24 pasangan dari tiga tanggal UTC. MAE yang sama setelah pembulatan dua desimal mendapat peringkat sama. Klik pin untuk melihat grafik, pasangan data dan matriks jam lokal. Metrik detail memakai seluruh pasangan valid stasiun.
+- **Tentang** (`#sumber`) memuat metode, tautan sumber dan nama anggota.
+
+### Membaca warna peta
+
+Angka pada pin berasal dari prakiraan model untuk koordinat yang diminta. Grid Indonesia memakai 144 titik dengan jarak 3° atau sekitar 333 km. Grid Jawa memakai 78 titik dengan jarak sekitar 100 km. Warna di antaranya hasil interpolasi dan dapat berbeda dari angka pin, terutama di pegunungan dan pesisir. Jarak sampel menunjukkan kepadatan titik yang diminta. PM2.5 tersedia per titik.
+
+Ketuk legenda untuk mengatur warna dan animasi. Peta mengambil hingga 77 sampel yang lebih rapat di sekitar tampilan saat diperbesar. Tombol **Muat detail area** juga tersedia mulai tingkat zoom 5. Jarak sampel mengikuti zoom (0,9°, 0,5° atau 0,25°). Saat berpindah wilayah, grid kembali ke cakupan Jawa atau Indonesia. Data area dipakai kembali untuk jam dan lapisan yang berbeda selama masih berlaku di tab tersebut.
+
+Tautan berbagi membawa jam yang dipilih. Jika jam sudah di luar rentang prakiraan yang tersedia saat penerima membuka tautan, halaman menampilkan pemberitahuan dan memakai jam saat ini.
+
+Partikel menunjukkan arah tujuan angin dengan kecepatan relatif. Efek hujan mengikuti jumlah hujan per jam. Kartu langit menyesuaikan cuaca dan waktu setempat. Preferensi pengurangan gerak perangkat menonaktifkan animasi dekoratif. Simulasi perjalanan dan putaran jam dimulai atas perintah pengguna.
 
 ## Sumber Data
 - Nama dataset: Open-Meteo Weather Forecast API (suhu, suhu terasa, kelembapan, peluang dan curah hujan, angin, kode cuaca)
@@ -47,10 +57,16 @@ node --test
 - Chart.js 4.6.3 (visualisasi)
 - Leaflet 1.9.4 + ubin OpenStreetMap (peta)
 - HTML + CSS + JavaScript (modul ES, tanpa build)
+- Font Schibsted Grotesk dan IBM Plex Mono (Google Fonts)
+- Latar langit dibuat dengan Nano Banana (Gemini), logo dan ikon digambar sebagai SVG
 - Vercel (deployment)
 
+## Deployment di Vercel
+Proyek statis menggunakan direktori utama sebagai akar situs, tanpa proses build. Setelah perubahan disetujui pemilik dan diterbitkan melalui repositori yang terhubung, periksa URL publik dari sesi baru. Pastikan data cuaca, berkas JSON, peta dan empat grafik termuat di laptop dan HP.
+
 ## Anggota
-- Nama 1 (NIM)
-- Nama 2 (NIM)
-- Nama 3 (NIM)
-- Nama 4 (NIM)
+- Jian Hazel Sitorus (103012300187)
+- Al Madinatul Munawara (NIM belum dikonfirmasi)
+- Auliya Marifah (NIM belum dikonfirmasi)
+- Mikhael Restu Mahardhika (NIM belum dikonfirmasi)
+- Mauliani Rahma Fazwat (NIM belum dikonfirmasi)
