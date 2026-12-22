@@ -19,6 +19,8 @@ Navigasi tetap di atas layar. Pilihan lokasi dan waktu bertahan saat berpindah h
 
 Angka pada pin berasal dari prakiraan model untuk koordinat yang diminta. Grid Indonesia memakai 144 titik dengan jarak 3° atau sekitar 333 km. Grid Jawa memakai 78 titik dengan jarak sekitar 100 km. Warna di antaranya hasil interpolasi dan dapat berbeda dari angka pin, terutama di pegunungan dan pesisir. Jarak sampel menunjukkan kepadatan titik yang diminta. PM2.5 tersedia per titik.
 
+Gradasi dipotong mengikuti daratan Indonesia pada batas skala 1:50 juta dari [Natural Earth, Admin 0 Countries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). Pulau kecil dan detail garis pantai mengikuti skala sumber tersebut.
+
 Ketuk legenda untuk mengatur warna dan animasi. Peta mengambil hingga 77 sampel yang lebih rapat di sekitar tampilan saat diperbesar. Tombol **Muat detail area** juga tersedia mulai tingkat zoom 5. Jarak sampel mengikuti zoom (0,9°, 0,5° atau 0,25°). Saat berpindah wilayah, grid kembali ke cakupan Jawa atau Indonesia. Data area dipakai kembali untuk jam dan lapisan yang berbeda selama masih berlaku di tab tersebut.
 
 Tautan berbagi membawa jam yang dipilih. Jika jam sudah di luar rentang prakiraan yang tersedia saat penerima membuka tautan, halaman menampilkan pemberitahuan dan memakai jam saat ini.

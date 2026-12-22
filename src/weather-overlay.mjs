@@ -1,4 +1,20 @@
 import {indonesiaGrid,javaGrid,localGrid,fetchField,frame,sample,swatches} from './field.mjs'
+import {indonesiaLand} from '../data/indonesia-land.mjs'
+
+function landPath(map){
+  const path=new Path2D()
+  for(const polygon of indonesiaLand){
+    for(const ring of polygon){
+      for(const [i,[lon,lat]] of ring.entries()){
+        const {x,y}=map.latLngToContainerPoint([lat,lon])
+        if(i===0) path.moveTo(x,y)
+        else path.lineTo(x,y)
+      }
+      path.closePath()
+    }
+  }
+  return path
+}
 
 function edgeWeight(spec,lon,lat){
   const x=(lon-spec.west)/spec.step,y=(spec.north-lat)/spec.step
@@ -197,13 +213,20 @@ export function initOverlay(map,root,layers){
     raster.hidden=!count
     caption(count?(detail?'Area':'Interpolasi')+' · '+rows.length+' sampel · ≈'+Math.round(selected.step*111)+' km':'Hanya pin · di luar grid')
     ctx.putImageData(image,0,0)
+    const land=landPath(map)
+    ctx.save()
+    ctx.scale(tw/w,th/h)
+    ctx.globalCompositeOperation='destination-in'
+    ctx.fill(land,'evenodd')
+    ctx.restore()
     if(count && visible && !document.hidden && (wind||rain) && !calm.matches && motion){
-      animate(w,h,tw,th,vx,vy,wind)
+      animate(w,h,tw,th,vx,vy,wind,land)
     }
   }
-  function animate(w,h,tw,th,vx,vy,wind){
+  function animate(w,h,tw,th,vx,vy,wind,land){
     particles.hidden=false
     const ctx=particles.getContext('2d')
+    ctx.clip(land,'evenodd')
     const population=Math.min(small.matches?90:410,Math.round(w*h/920))
     const seeds=Array.from({length:population},()=>({life:0}))
     let previous=0
