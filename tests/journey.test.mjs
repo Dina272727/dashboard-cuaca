@@ -2,10 +2,12 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
+  JOURNEY_FERRY_NOTICE,
   JOURNEY_LIMITATIONS,
   compareDepartures,
   fallbackOriginDestination,
   journey,
+  resolveOriginZone,
   routeSamplePlaces,
   sampleRoutePoints
 } from '../src/journey.mjs';
@@ -483,5 +485,199 @@ describe('T9 journey.mjs — sampleRoutePoints, journey, compareDepartures', () 
     assert.equal(dispatchShowWeather(target, '', H13_UTC), false);
     assert.equal(dispatchShowWeather(target, 'bandung', Number.NaN), false);
     assert.equal(received.length, 1);
+  });
+
+  it('mendukung zona asal (WIB) dan zona tiap sampel (WITA/WIT) pada rute lintas zona waktu', () => {
+    const baliRoute = {
+      id: 'valhalla-bwi-dps',
+      name: 'Banyuwangi → Denpasar',
+      summary: 'jalan dan feri',
+      hasFerry: true,
+      profile: 'car',
+      profileLabel: 'Mobil + feri',
+      distanceM: 135000,
+      durationS: 14400, // 4 jam
+      fetchedUtc: H13_UTC,
+      zone: 'Asia/Jakarta',
+      origin: { id: 'bwi', name: 'Banyuwangi', lat: -8.2192, lon: 114.3691, zone: 'Asia/Jakarta' },
+      destination: { id: 'dps', name: 'Denpasar', lat: -8.6705, lon: 115.2126, zone: 'Asia/Makassar' },
+      source: { provider: 'valhalla', name: 'Valhalla FOSSGIS dan OpenStreetMap', url: 'https://valhalla.openstreetmap.de/' },
+      points: [
+        { lat: -8.2192, lon: 114.3691, cumDurationS: 0, cumDistanceM: 0, roadName: 'Ketapang' },
+        { lat: -8.1650, lon: 114.4350, cumDurationS: 3600, cumDistanceM: 12000, roadName: 'Selat Bali (Feri)' },
+        { lat: -8.6705, lon: 115.2126, cumDurationS: 14400, cumDistanceM: 135000, roadName: 'Jalan Teuku Umar' }
+      ]
+    };
+
+    const places = routeSamplePlaces(baliRoute, 3);
+    const hours = [
+      makeHour(places[0].id, H13_UTC, { rainPct: 15, zone: 'Asia/Jakarta' }),
+      makeHour(places[1].id, H13_UTC + 2 * HOUR_MS, { rainPct: 30, zone: 'Asia/Makassar' }),
+      makeHour(places[2].id, H13_UTC + 4 * HOUR_MS, { rainPct: 20, zone: 'Asia/Makassar' })
+    ];
+
+    assert.equal(resolveOriginZone(baliRoute, hours), 'Asia/Jakarta');
+    const guessedOrigin = { ...baliRoute, origin: { ...baliRoute.origin, zone: 'Asia/Makassar' } };
+    assert.equal(resolveOriginZone(guessedOrigin, hours), 'Asia/Jakarta');
+    assert.match(JOURNEY_FERRY_NOTICE, /feri/i);
+
+    const comparison = compareDepartures(baliRoute, H13_UTC, hours, [0], { maxSamples: 3 });
+    const opt = comparison.options[0];
+    assert.equal(opt.originZone, 'Asia/Jakarta');
+    assert.equal(opt.destinationZone, 'Asia/Makassar');
+    assert.equal(opt.crossesTimezone, true);
+    assert.equal(opt.segments[0].zone, 'Asia/Jakarta');
+    assert.equal(opt.segments[1].zone, 'Asia/Makassar');
+    assert.equal(opt.segments[2].zone, 'Asia/Makassar');
+  });
+
+  it('picker onRoute menolak Error aman saat routing gagal tanpa membuat rute palsu atau kembali ke Telkom', async () => {
+    let pickerCbs = null;
+    let loadHoursCalls = 0;
+
+    initPlanner(
+      null,
+      { hidden: true },
+      async (places) => {
+        loadHoursCalls += 1;
+        return places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 20 }));
+      },
+      {
+        initRoutePicker: (_root, cbs) => {
+          pickerCbs = cbs;
+          return { set() {} };
+        },
+        fetchDrivingRoute: async () => {
+          throw new Error('Tidak ditemukan jalur mobil atau feri yang tersambung.');
+        }
+      }
+    );
+
+    assert.ok(pickerCbs && typeof pickerCbs.onRoute === 'function');
+    const origin = { id: 'o1', name: 'Kupang', lat: -10.1772, lon: 123.607, zone: 'Asia/Makassar' };
+    const dest = { id: 'd1', name: 'Jayapura', lat: -2.5337, lon: 140.7181, zone: 'Asia/Jayapura' };
+
+    await assert.rejects(
+      () => pickerCbs.onRoute(origin, dest),
+      /Tidak ditemukan jalur mobil atau feri/
+    );
+    assert.equal(loadHoursCalls, 0);
+  });
+
+  it('rute/cuaca lama tidak menimpa rute baru dan geometri tetap tampil ketika cuaca gagal', async () => {
+    let pickerCbs = null;
+    const signals = [];
+    const renderedRoutes = [];
+
+    const routeA = {
+      id: 'valhalla-a',
+      name: 'Bandung → Garut',
+      summary: 'jaringan jalan',
+      hasFerry: false,
+      profile: 'car',
+      profileLabel: 'Mobil',
+      distanceM: 60000,
+      durationS: 5400,
+      fetchedUtc: H13_UTC,
+      zone: 'Asia/Jakarta',
+      origin: { id: 'bdg', name: 'Bandung', lat: -6.9175, lon: 107.6191, zone: 'Asia/Jakarta' },
+      destination: { id: 'grt', name: 'Garut', lat: -7.2279, lon: 107.9087, zone: 'Asia/Jakarta' },
+      source: { provider: 'valhalla', name: 'Valhalla FOSSGIS dan OpenStreetMap', url: 'https://valhalla.openstreetmap.de/' },
+      points: [
+        { lat: -6.9175, lon: 107.6191, cumDurationS: 0, cumDistanceM: 0, roadName: 'Bandung' },
+        { lat: -7.2279, lon: 107.9087, cumDurationS: 5400, cumDistanceM: 60000, roadName: 'Garut' }
+      ]
+    };
+
+    const routeB = {
+      id: 'valhalla-b',
+      name: 'Makassar → Parepare',
+      summary: 'jaringan jalan',
+      hasFerry: false,
+      profile: 'car',
+      profileLabel: 'Mobil',
+      distanceM: 150000,
+      durationS: 10800,
+      fetchedUtc: H13_UTC,
+      zone: 'Asia/Makassar',
+      origin: { id: 'mks', name: 'Makassar', lat: -5.1477, lon: 119.4327, zone: 'Asia/Makassar' },
+      destination: { id: 'pre', name: 'Parepare', lat: -4.0135, lon: 119.6255, zone: 'Asia/Makassar' },
+      source: { provider: 'valhalla', name: 'Valhalla FOSSGIS dan OpenStreetMap', url: 'https://valhalla.openstreetmap.de/' },
+      points: [
+        { lat: -5.1477, lon: 119.4327, cumDurationS: 0, cumDistanceM: 0, roadName: 'Makassar' },
+        { lat: -4.0135, lon: 119.6255, cumDurationS: 10800, cumDistanceM: 150000, roadName: 'Parepare' }
+      ]
+    };
+
+    let resolveRouteA;
+    const fakeL = {
+      map: () => ({ fitBounds() {}, invalidateSize() {}, remove() {}, on() { return this; } }),
+      control: { zoom: () => ({ addTo() { return this; } }) },
+      tileLayer: () => ({ on() { return this; }, addTo() { return this; } }),
+      layerGroup: () => ({ addTo() { return this; }, addLayer() { return this; }, clearLayers() { return this; } }),
+      polyline: (latlngs, opts) => {
+        renderedRoutes.push({ latlngs, opts });
+        return { bindTooltip() { return this; }, on() { return this; } };
+      },
+      divIcon: (opts) => opts,
+      marker: () => ({
+        addTo() { return this; },
+        bindTooltip() { return this; },
+        on() { return this; },
+        setLatLng() { return this; },
+        setIcon() { return this; },
+        setZIndexOffset() { return this; }
+      })
+    };
+
+    const eventTarget = new EventTarget();
+    const root = { hidden: false };
+
+    initPlanner(
+      null,
+      root,
+      async (places) => {
+        // Simulasikan cuaca gagal untuk routeB agar menguji tampilan geometri saja
+        if (places[0]?.id?.startsWith('valhalla-b')) {
+          throw new Error('Open-Meteo sementara sibuk');
+        }
+        return places.map((p) => makeHour(p.id, H13_UTC, { rainPct: 10 }));
+      },
+      {
+        L: fakeL,
+        eventTarget,
+        routeData: routeA,
+        initRoutePicker: (_r, cbs) => {
+          pickerCbs = cbs;
+          return { set() {} };
+        },
+        fetchDrivingRoute: async (origin, _dest, { signal }) => {
+          signals.push(signal);
+          if (origin.id === 'bdg') {
+            return new Promise((resolve) => { resolveRouteA = () => resolve(routeA); });
+          }
+          return routeB;
+        }
+      }
+    );
+
+    await new Promise((r) => setTimeout(r, 15));
+    renderedRoutes.length = 0;
+
+    // Mulai permintaan lambat A, lalu segera timpa dengan permintaan cepat B
+    const pA = pickerCbs.onRoute(routeA.origin, routeA.destination);
+    const pB = pickerCbs.onRoute(routeB.origin, routeB.destination);
+    await pB;
+
+    // Permintaan A harus sudah dibatalkan via AbortSignal
+    assert.equal(signals[0].aborted, true);
+    // Geometri routeB (Makassar -> Parepare) tetap tergambar meski cuaca gagal!
+    assert.ok(renderedRoutes.some((p) => p.latlngs[0][0] === routeB.origin.lat));
+    const countAfterB = renderedRoutes.length;
+
+    // Selesaikan promise A terlambat -> tidak boleh menimpa routeB
+    resolveRouteA();
+    await pA;
+    assert.equal(renderedRoutes.length, countAfterB);
   });
 });

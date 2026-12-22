@@ -11,7 +11,7 @@ Navigasi tetap di atas layar. Pilihan lokasi dan waktu bertahan saat berpindah h
 - **Jelajah** (`#jelajah`) menampilkan gradasi cuaca dan lima kota Jawa atau sepuluh kota Indonesia. Ketuk kelompok pin untuk memperbesar, atau buka tombol **lokasi** untuk melihat semua angka. Ketuk peta atau pin untuk membuka ringkasan titik dan suhu tiga jam berikutnya. Tombol **Bagikan** menyiapkan tautan berisi wilayah, lapisan, dan jam absolut. Koordinat titik tambahan hanya disertakan jika dipilih secara eksplisit.
 - **Bandingkan** (`#bandingkan`) memperlihatkan selisih dua sampai empat kota terhadap kota nomor satu. Area berwarna, minimum, maksimum dan rata-rata pada grafik garis mengikuti kota acuan. Grafik batang mulai dari nol dan menunjukkan rata-rata lintas kota pada jam terpilih. Angka di tengah donat menghitung jam pada rentang PM2.5 dominan atau pilihan pengguna. Klik temuan untuk menyorot buktinya.
 - **Aktivitas** (`#aktivitas`) mengurutkan pilihan waktu berdasarkan aktivitas, durasi dan kondisi prakiraan. Kartu mengutamakan alasan pengurangan skor. Ketuk **Lihat di peta** untuk membuka kondisi di awal waktu yang direkomendasikan.
-- **Perjalanan** (`#perjalanan`) membandingkan tiga waktu berangkat pada rute tetap Telkom University–Jalan Braga. Warna segmen dan delapan pin mewakili peluang hujan saat melewati titik tersebut. Gunakan Putar atau geser posisi kendaraan. Durasi mengikuti rute statis tanpa data lalu lintas langsung.
+- **Perjalanan** (`#perjalanan`) membandingkan tiga waktu berangkat untuk asal dan tujuan yang Anda pilih. Cari nama tempat di Indonesia atau masukkan koordinat. Rute mengikuti jaringan jalan dan feri kendaraan yang tercatat di OpenStreetMap. Pilih **Contoh Telkom → Braga** untuk mencoba rute Bandung yang tersimpan. Warna segmen mewakili peluang hujan di titik sampel pada jam tiba. Zona keberangkatan dan zona pada titik tujuan bisa berbeda.
 - **Evaluasi** (`#evaluasi`) membandingkan prakiraan suhu 24 jam dengan METAR di enam bandara selama 7 atau 30 hari. Ringkasan menampilkan rata-rata galat absolut (MAE), bias dan profil per jam. Peta mengurutkan MAE pada jam UTC yang sama di semua stasiun yang memenuhi syarat. Diperlukan minimal 24 pasangan dari tiga tanggal UTC. MAE yang sama setelah pembulatan dua desimal mendapat peringkat sama. Klik pin untuk melihat grafik, pasangan data dan matriks jam lokal. Metrik detail memakai seluruh pasangan valid stasiun.
 - **Tentang** (`#sumber`) memuat metode, tautan sumber dan nama anggota.
 
@@ -22,6 +22,8 @@ Angka pada pin berasal dari prakiraan model untuk koordinat yang diminta. Grid I
 Gradasi dipotong mengikuti daratan Indonesia pada batas skala 1:50 juta dari [Natural Earth, Admin 0 Countries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). Pulau kecil dan detail garis pantai mengikuti skala sumber tersebut.
 
 Ketuk legenda untuk mengatur warna dan animasi. Peta mengambil hingga 77 sampel yang lebih rapat di sekitar tampilan saat diperbesar. Tombol **Muat detail area** juga tersedia mulai tingkat zoom 5. Jarak sampel mengikuti zoom (0,9°, 0,5° atau 0,25°). Saat berpindah wilayah, grid kembali ke cakupan Jawa atau Indonesia. Data area dipakai kembali untuk jam dan lapisan yang berbeda selama masih berlaku di tab tersebut.
+
+Untuk melihat Sumatra, Kalimantan, Bali, Nusa Tenggara, Maluku, atau Papua dari tampilan awal, pilih **Indonesia** dan salah satu lapisan cuaca seperti **Suhu**. Gunakan pencarian lokasi dan perbesar area untuk meminta sampel lebih rapat.
 
 Tautan berbagi membawa jam yang dipilih. Jika jam sudah di luar rentang prakiraan yang tersedia saat penerima membuka tautan, halaman menampilkan pemberitahuan dan memakai jam saat ini.
 
@@ -38,8 +40,8 @@ Partikel menunjukkan arah tujuan angin dengan kecepatan relatif. Efek hujan meng
   - URL sumber: https://aviationweather.gov/data/api/
 - Nama dataset: Open-Meteo Geocoding API (pencarian lokasi)
   - URL sumber: https://open-meteo.com/en/docs/geocoding-api
-- Rute: Project OSRM di atas data © OpenStreetMap contributors (ODbL), disimpan statis di `data/route.json`
-  - URL sumber: https://project-osrm.org/ dan https://www.openstreetmap.org/copyright
+- Rute pilihan pengguna memakai [Valhalla FOSSGIS](https://valhalla.openstreetmap.de/) dan data [OpenStreetMap](https://www.openstreetmap.org/copyright). Koordinat dikirim saat pengguna meminta perhitungan. Waktu tempuh adalah estimasi mobil dan feri yang tidak mencakup jadwal kapal, antrean, lalu lintas langsung, atau kondisi keselamatan penyeberangan. Bila jalur tidak tersedia atau melebihi batas layanan, halaman menampilkan pesannya. [Kebijakan layanan demo](https://github.com/valhalla/valhalla#demo-server).
+- Rute contoh Telkom–Braga dibuat dengan [Project OSRM](https://project-osrm.org/) dan disimpan di `data/route.json`.
 
 Data Open-Meteo berlisensi CC BY 4.0. Prakiraan dan PM2.5 adalah keluaran model, bukan pengukuran. Data evaluasi (`data/verification.json`) diolah lokal dengan `node scripts/prepare-verification.mjs` untuk periode 21 November–20 Desember 2026, sehingga halaman tidak memanggil server NOAA.
 

@@ -5,10 +5,12 @@ import {
   MISSING_RAIN_COLOR,
   RAIN_BANDS,
   buildColoredRouteSegments,
+  computePlaybackSpeed,
   createRouteMap,
   interpolateRouteAtTime,
   pinSideFor,
-  rainStyleFor
+  rainStyleFor,
+  shortPlaceLabel
 } from '../src/route-map.mjs';
 import { journey, routeSamplePlaces } from '../src/journey.mjs';
 
@@ -294,6 +296,45 @@ describe('src/route-map.mjs — segmen warna hujan, interpolasi waktu tempuh, da
     assert.equal(sampleMarkers[7].pinClasses.has('pln-pin-active'), true);
     assert.equal(sampleMarkers[7].pinClasses.has('pln-pin-passing'), true);
     assert.equal(sampleMarkers[7].zIndexOffset, 650);
+
+    ctrl.destroy();
+  });
+
+  it('memakai label asal/tujuan dinamis, kecepatan adaptif, dan menampilkan geometri saat cuaca kosong', () => {
+    assert.equal(shortPlaceLabel('Telkom University (Sukapura)', 'Asal'), 'Telkom University');
+    assert.equal(shortPlaceLabel('Jalan Braga, Bandung', 'Tujuan'), 'Jalan Braga');
+    assert.equal(shortPlaceLabel('', 'Asal'), 'Asal');
+
+    assert.equal(computePlaybackSpeed(843), 60);
+    assert.ok(computePlaybackSpeed(14400) >= 900);
+
+    const fakeL = makeFakeLeaflet();
+    const customRoute = {
+      id: 'valhalla-dps-ubud',
+      name: 'Denpasar → Ubud',
+      durationS: 3600,
+      distanceM: 28000,
+      origin: { name: 'Denpasar, Bali', lat: -8.6705, lon: 115.2126 },
+      destination: { name: 'Ubud, Gianyar', lat: -8.5069, lon: 115.2625 },
+      points: [
+        { lat: -8.6705, lon: 115.2126, cumDurationS: 0, cumDistanceM: 0, roadName: 'Denpasar' },
+        { lat: -8.5069, lon: 115.2625, cumDurationS: 3600, cumDistanceM: 28000, roadName: 'Ubud' }
+      ]
+    };
+
+    const ctrl = createRouteMap({}, { L: fakeL, reducedMotion: true });
+    ctrl.mount();
+
+    // Geometri saja (tanpa prakiraan cuaca)
+    const emptySegs = journey(customRoute, H13_UTC, [], { maxSamples: 4 });
+    ctrl.setData(customRoute, emptySegs, { fit: true });
+
+    const pinHtmls = fakeL.calls.markers.slice(0, 4).map((m) => m.opts.icon.html);
+    assert.match(pinHtmls[0], /Denpasar/);
+    assert.doesNotMatch(pinHtmls[0], /Telkom/);
+    assert.match(pinHtmls[3], /Ubud/);
+    assert.doesNotMatch(pinHtmls[3], /Braga/);
+    assert.ok(fakeL.calls.polylines.some((p) => p.opts.color === MISSING_RAIN_COLOR && p.opts.dashArray));
 
     ctrl.destroy();
   });
