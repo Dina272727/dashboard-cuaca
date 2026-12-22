@@ -45,6 +45,7 @@ export function initOverlay(map,root,layers){
     return el
   })
   const [old,raster,particles]=canvases
+  const fieldBuffer=document.createElement('canvas')
   const detailButton=document.querySelector('#field-detail')
   const records=new Map()
   const freshness=15*60*1000
@@ -157,18 +158,20 @@ export function initOverlay(map,root,layers){
     }
     fade?.cancel()
     old.hidden=true
-    if(transition && !raster.hidden && !calm.matches && raster.width===tw){
-      old.width=tw;old.height=th
+    if(transition && !raster.hidden && !calm.matches && raster.width===w && raster.height===h){
+      old.width=w;old.height=h
       old.getContext('2d').drawImage(raster,0,0)
       old.hidden=false
       fade=old.animate([{opacity:1},{opacity:0}],{duration:340,fill:'forwards'})
       fade.onfinish=()=>{old.hidden=true}
       raster.animate([{opacity:0},{opacity:1}],{duration:340})
     }
-    raster.width=tw;raster.height=th
+    raster.width=w;raster.height=h
+    fieldBuffer.width=tw;fieldBuffer.height=th
     particles.width=w;particles.height=h
     const ctx=raster.getContext('2d')
-    const image=ctx.createImageData(tw,th)
+    const bufferCtx=fieldBuffer.getContext('2d')
+    const image=bufferCtx.createImageData(tw,th)
     const {layer,atUtc}=view
     const color=swatches(layer,layers[layer][2])
     const grids=[]
@@ -212,10 +215,12 @@ export function initOverlay(map,root,layers){
     }
     raster.hidden=!count
     caption(count?(detail?'Area':'Interpolasi')+' · '+rows.length+' sampel · ≈'+Math.round(selected.step*111)+' km':'Hanya pin · di luar grid')
-    ctx.putImageData(image,0,0)
+    // Interpolate on a small canvas, then clip at viewport resolution so thin
+    // coastlines and small islands are not reduced to a quarter-size pixel.
+    bufferCtx.putImageData(image,0,0)
+    ctx.drawImage(fieldBuffer,0,0,w,h)
     const land=landPath(map)
     ctx.save()
-    ctx.scale(tw/w,th/h)
     ctx.globalCompositeOperation='destination-in'
     ctx.fill(land,'evenodd')
     ctx.restore()
@@ -288,6 +293,7 @@ export function initOverlay(map,root,layers){
     document.querySelector('#dialog-title').textContent=label+' ('+unit+')'
     const spec=ready(local)?local:baseline
     const info=supported()? `<p>Warna merupakan estimasi interpolasi dari sampel Open-Meteo dengan jarak sekitar ${Math.round(spec.step*111)} km. Jam data mengikuti penggeser waktu. Angka pada pin berasal dari koordinat yang diminta.</p>
+      ${spec===indonesiaGrid?'<p>Sebagian titik grid nasional berada di laut. Untuk kondisi setempat, perbesar wilayah atau lihat angka pada pin.</p>':''}
       <p>Perbesar peta untuk memuat grid area yang lebih rapat. Warna lokal mengikuti area yang terlihat. Area tanpa warna berada di luar grid atau belum memiliki data.</p>
       <label><input type="checkbox" id="shading" ${enabled?'checked':''}> Tampilkan warna peta</label>
       <label><input type="checkbox" id="motion" ${motion&&!calm.matches?'checked':''} ${calm.matches?'disabled':''}> Gerakan angin dan hujan</label>
