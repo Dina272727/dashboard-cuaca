@@ -1,5 +1,16 @@
 import {indonesiaGrid,javaGrid,localGrid,fetchField,frame,sample,swatches} from './field.mjs'
 
+function edgeWeight(spec,lon,lat){
+  const x=(lon-spec.west)/spec.step,y=(spec.north-lat)/spec.step
+  return Math.max(0,Math.min(1,Math.min(x,y,spec.cols-1-x,spec.rows-1-y)*2))
+}
+
+function blend(local,background,weight){
+  if(local===null) return background
+  if(background===null) return local
+  return background+(local-background)*weight
+}
+
 // Use a low-resolution raster in the overlay pane. Leaflet moves it with the
 // tiles during panning. Reproject only when the viewport or forecast changes.
 export function initOverlay(map,root,layers){
@@ -165,16 +176,21 @@ export function initOverlay(map,root,layers){
         }
         if(value===null) continue
         const {spec}=gridFrame
+        const edge=edgeWeight(spec,lon,lat)
+        const background=grids.length>1 && gridFrame!==grids[0] && edge<1?grids[0]:null
+        const backgroundValue=background?sample(background.spec,background.values,lon,lat):null
+        // Where both grids cover the pixel, fade into the broader forecast.
+        value=blend(value,backgroundValue,edge)
+        const alpha=backgroundValue===null?edge:blend(1,edgeWeight(background.spec,lon,lat),edge)
         count++
         const rgb=color(value)
-        // Feather the sampled boundary without extrapolating beyond it.
-        const u=(lon-spec.west)/spec.step,v=(spec.north-lat)/spec.step
-        const edge=Math.min(1,Math.min(u,v,spec.cols-1-u,spec.rows-1-v)*2)
         const opacity=rain ? Math.min(.75,value*.48) : wind ? .48 : .54
-        image.data.set([...rgb,255*opacity*edge],i*4)
+        image.data.set([...rgb,255*opacity*alpha],i*4)
         if(wind){
-          vx[i]=sample(spec,gridFrame.east,lon,lat)??0
-          vy[i]=sample(spec,gridFrame.south,lon,lat)??0
+          vx[i]=blend(sample(spec,gridFrame.east,lon,lat),
+            background?sample(background.spec,background.east,lon,lat):null,edge)??0
+          vy[i]=blend(sample(spec,gridFrame.south,lon,lat),
+            background?sample(background.spec,background.south,lon,lat):null,edge)??0
         }else if(rain) vy[i]=value
       }
     }
