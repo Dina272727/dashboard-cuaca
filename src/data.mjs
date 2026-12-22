@@ -67,9 +67,9 @@ export function latestOnly() {
 
 export function createLoader(request=fetch) {
   const cache=new Map()
-  async function batch(places,source,past,days) {
+  async function batch(places,source,past,days,cellSelection) {
     const [base,variables]=sources[source]
-    const key=p=>[source,p.lat,p.lon,past,days].join(':')
+    const key=p=>[source,p.lat,p.lon,past,days,cellSelection].join(':')
     const now=Date.now()
     for (const [k,data] of cache) if (now-data.received>=900000) cache.delete(k)
     const missing=places.filter(p=>!cache.has(key(p)))
@@ -79,6 +79,7 @@ export function createLoader(request=fetch) {
         timezone:'auto', timeformat:'unixtime', hourly:variables, past_days:past,forecast_days:days
       })
       if (source==='weather') params.set('daily','sunset')
+      if (cellSelection) params.set('cell_selection',cellSelection)
       const response=await request(base+'?'+params,{signal:AbortSignal.timeout(12000)})
       if (!response.ok) throw Error(source)
       const body=await response.json()
@@ -90,8 +91,8 @@ export function createLoader(request=fetch) {
     }
     return places.map(p=>cache.get(key(p)))
   }
-  return async (places,{past=1,days=3,air=true}={})=>{
-    const [w,a]=await Promise.allSettled([batch(places,'weather',past,days),air?batch(places,'air',past,days):[]])
+  return async (places,{past=1,days=3,air=true,cellSelection}={})=>{
+    const [w,a]=await Promise.allSettled([batch(places,'weather',past,days,cellSelection),air?batch(places,'air',past,days):[]])
     const rows=places.flatMap((p,i)=>mergeHours(p,w.value?.[i],a.value?.[i],Date.now()))
     if (!rows.length) throw Error('Tidak ada data yang dapat dimuat')
     return rows

@@ -1,4 +1,31 @@
 import {indonesiaGrid,javaGrid,localGrid,fetchField,frame,sample,swatches} from './field.mjs'
+import {indonesiaLand} from '../data/indonesia-land.mjs'
+
+function landPath(map){
+  const path=new Path2D()
+  for(const polygon of indonesiaLand){
+    for(const ring of polygon){
+      for(const [i,[lon,lat]] of ring.entries()){
+        const {x,y}=map.latLngToContainerPoint([lat,lon])
+        if(i===0) path.moveTo(x,y)
+        else path.lineTo(x,y)
+      }
+      path.closePath()
+    }
+  }
+  return path
+}
+
+function edgeWeight(spec,lon,lat){
+  const x=(lon-spec.west)/spec.step,y=(spec.north-lat)/spec.step
+  return Math.max(0,Math.min(1,Math.min(x,y,spec.cols-1-x,spec.rows-1-y)*2))
+}
+
+function blend(local,background,weight){
+  if(local===null) return background
+  if(background===null) return local
+  return background+(local-background)*weight
+}
 
 // Use a low-resolution raster in the overlay pane. Leaflet moves it with the
 // tiles during panning. Reproject only when the viewport or forecast changes.
@@ -18,6 +45,7 @@ export function initOverlay(map,root,layers){
     return el
   })
   const [old,raster,particles]=canvases
+  const fieldBuffer=document.createElement('canvas')
   const detailButton=document.querySelector('#field-detail')
   const records=new Map()
   const freshness=15*60*1000
@@ -130,18 +158,20 @@ export function initOverlay(map,root,layers){
     }
     fade?.cancel()
     old.hidden=true
-    if(transition && !raster.hidden && !calm.matches && raster.width===tw){
-      old.width=tw;old.height=th
+    if(transition && !raster.hidden && !calm.matches && raster.width===w && raster.height===h){
+      old.width=w;old.height=h
       old.getContext('2d').drawImage(raster,0,0)
       old.hidden=false
       fade=old.animate([{opacity:1},{opacity:0}],{duration:340,fill:'forwards'})
       fade.onfinish=()=>{old.hidden=true}
       raster.animate([{opacity:0},{opacity:1}],{duration:340})
     }
-    raster.width=tw;raster.height=th
+    raster.width=w;raster.height=h
+    fieldBuffer.width=tw;fieldBuffer.height=th
     particles.width=w;particles.height=h
     const ctx=raster.getContext('2d')
-    const image=ctx.createImageData(tw,th)
+    const bufferCtx=fieldBuffer.getContext('2d')
+    const image=bufferCtx.createImageData(tw,th)
     const {layer,atUtc}=view
     const color=swatches(layer,layers[layer][2])
     const grids=[]
@@ -165,29 +195,43 @@ export function initOverlay(map,root,layers){
         }
         if(value===null) continue
         const {spec}=gridFrame
+        const edge=edgeWeight(spec,lon,lat)
+        const background=grids.length>1 && gridFrame!==grids[0] && edge<1?grids[0]:null
+        const backgroundValue=background?sample(background.spec,background.values,lon,lat):null
+        // Where both grids cover the pixel, fade into the broader forecast.
+        value=blend(value,backgroundValue,edge)
+        const alpha=backgroundValue===null?edge:blend(1,edgeWeight(background.spec,lon,lat),edge)
         count++
         const rgb=color(value)
-        // Feather the sampled boundary without extrapolating beyond it.
-        const u=(lon-spec.west)/spec.step,v=(spec.north-lat)/spec.step
-        const edge=Math.min(1,Math.min(u,v,spec.cols-1-u,spec.rows-1-v)*2)
         const opacity=rain ? Math.min(.75,value*.48) : wind ? .48 : .54
-        image.data.set([...rgb,255*opacity*edge],i*4)
+        image.data.set([...rgb,255*opacity*alpha],i*4)
         if(wind){
-          vx[i]=sample(spec,gridFrame.east,lon,lat)??0
-          vy[i]=sample(spec,gridFrame.south,lon,lat)??0
+          vx[i]=blend(sample(spec,gridFrame.east,lon,lat),
+            background?sample(background.spec,background.east,lon,lat):null,edge)??0
+          vy[i]=blend(sample(spec,gridFrame.south,lon,lat),
+            background?sample(background.spec,background.south,lon,lat):null,edge)??0
         }else if(rain) vy[i]=value
       }
     }
     raster.hidden=!count
     caption(count?(detail?'Area':'Interpolasi')+' · '+rows.length+' sampel · ≈'+Math.round(selected.step*111)+' km':'Hanya pin · di luar grid')
-    ctx.putImageData(image,0,0)
+    // Interpolate on a small canvas, then clip at viewport resolution so thin
+    // coastlines and small islands are not reduced to a quarter-size pixel.
+    bufferCtx.putImageData(image,0,0)
+    ctx.drawImage(fieldBuffer,0,0,w,h)
+    const land=landPath(map)
+    ctx.save()
+    ctx.globalCompositeOperation='destination-in'
+    ctx.fill(land,'evenodd')
+    ctx.restore()
     if(count && visible && !document.hidden && (wind||rain) && !calm.matches && motion){
-      animate(w,h,tw,th,vx,vy,wind)
+      animate(w,h,tw,th,vx,vy,wind,land)
     }
   }
-  function animate(w,h,tw,th,vx,vy,wind){
+  function animate(w,h,tw,th,vx,vy,wind,land){
     particles.hidden=false
     const ctx=particles.getContext('2d')
+    ctx.clip(land,'evenodd')
     const population=Math.min(small.matches?90:410,Math.round(w*h/920))
     const seeds=Array.from({length:population},()=>({life:0}))
     let previous=0
@@ -249,6 +293,7 @@ export function initOverlay(map,root,layers){
     document.querySelector('#dialog-title').textContent=label+' ('+unit+')'
     const spec=ready(local)?local:baseline
     const info=supported()? `<p>Warna merupakan estimasi interpolasi dari sampel Open-Meteo dengan jarak sekitar ${Math.round(spec.step*111)} km. Jam data mengikuti penggeser waktu. Angka pada pin berasal dari koordinat yang diminta.</p>
+      ${spec===indonesiaGrid?'<p>Sebagian titik grid nasional berada di laut. Untuk kondisi setempat, perbesar wilayah atau lihat angka pada pin.</p>':''}
       <p>Perbesar peta untuk memuat grid area yang lebih rapat. Warna lokal mengikuti area yang terlihat. Area tanpa warna berada di luar grid atau belum memiliki data.</p>
       <label><input type="checkbox" id="shading" ${enabled?'checked':''}> Tampilkan warna peta</label>
       <label><input type="checkbox" id="motion" ${motion&&!calm.matches?'checked':''} ${calm.matches?'disabled':''}> Gerakan angin dan hujan</label>

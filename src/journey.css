@@ -684,6 +684,13 @@
   margin: 0;
 }
 
+/* Route picker host (placed before departure controls & simulation) */
+.pln-picker-host {
+  position: relative;
+  z-index: 5;
+  margin-bottom: 14px;
+}
+
 /* Journey controls & 3-option visual comparison */
 .pln-journey-controls {
   display: flex;
@@ -1102,6 +1109,9 @@
   font-weight: 700;
   padding-left: 3px;
   border-left: 1px solid var(--pln-border);
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pln-veh-wrap {
@@ -1361,6 +1371,10 @@
   .pln-journey-controls .pln-field,
   .pln-field-narrow {
     flex: 0 0 auto;
+  }
+
+  .pln-journey-controls .pln-field:first-child {
+    grid-column: 1 / -1;
   }
 
   .pln-journey-actions {

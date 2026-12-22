@@ -213,6 +213,19 @@ function vehicleIconHtml(bearingDeg) {
   `;
 }
 
+export function shortPlaceLabel(name, fallback = '') {
+  if (typeof name !== 'string' || !name.trim()) return fallback;
+  const primary = name.split(/[,(]/)[0].trim() || name.trim();
+  if (primary.length <= 18) return primary;
+  return `${primary.slice(0, 17).trimEnd()}…`;
+}
+
+export function computePlaybackSpeed(durationS) {
+  if (!isFiniteNum(durationS) || durationS <= 0) return 60;
+  if (durationS <= 1200) return 60;
+  return Math.max(60, Math.round(durationS / 14 / 30) * 30);
+}
+
 export function pinSideFor(index, totalCount) {
   if (index === 0) return 'left';
   if (index === 1) return 'above';
@@ -221,25 +234,31 @@ export function pinSideFor(index, totalCount) {
   return index % 2 ? 'right' : 'left';
 }
 
-function samplePinHtml(index, seg, totalCount, isActive) {
-  // The first three samples cluster on the loop by campus. Fan their labels
-  // out, then alternate sides along the stretch through central Bandung.
+function samplePinHtml(index, seg, totalCount, isActive, endpointLabels = {}) {
+  // The first three samples cluster on the loop by campus or start junction.
+  // Fan their labels out, then alternate sides along the rest of the route.
   const side = pinSideFor(index, totalCount);
   const style = rainStyleFor(seg.rainPct, seg.hasForecast);
   const rainText = seg.hasForecast ? `${fmtNum(seg.rainPct, 0)}%` : '—';
-  const roleTag = index === 0 ? 'Telkom' : index === totalCount - 1 ? 'Braga' : '';
+  const roleTag =
+    index === 0
+      ? shortPlaceLabel(endpointLabels.origin || seg.name, 'Asal')
+      : index === totalCount - 1
+        ? shortPlaceLabel(endpointLabels.destination || seg.name, 'Tujuan')
+        : '';
   return `
     <div class="pln-pin pln-pin-${side}${isActive ? ' pln-pin-active' : ''}${style.dashed ? ' pln-pin-missing' : ''}" style="--pin-bg:${style.color};--pin-fg:${style.textColor}">
       <span class="pln-pin-num">${index + 1}</span>
       <span class="pln-pin-val">${escapeHtml(rainText)}</span>
-      ${roleTag ? `<span class="pln-pin-role">${roleTag}</span>` : ''}
+      ${roleTag ? `<span class="pln-pin-role">${escapeHtml(roleTag)}</span>` : ''}
     </div>
   `;
 }
 
 export function createRouteMap(container, options = {}) {
   const getLeaflet = () => options.L || (typeof window !== 'undefined' ? window.L : null);
-  const speedMultiplier = isFiniteNum(options.speedMultiplier) && options.speedMultiplier > 0 ? options.speedMultiplier : 60;
+  const fixedSpeedMultiplier = isFiniteNum(options.speedMultiplier) && options.speedMultiplier > 0 ? options.speedMultiplier : null;
+  let activeSpeedMultiplier = fixedSpeedMultiplier || 60;
   const checkReducedMotion = () => {
     if (typeof options.reducedMotion === 'boolean') return options.reducedMotion;
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -265,9 +284,10 @@ export function createRouteMap(container, options = {}) {
 
   function syncPinStates(frame) {
     if (!sampleMarkers.length) return;
+    const passingWindowS = Math.max(45, (frame.totalDurationS || 843) * 0.065);
     sampleMarkers.forEach(({ marker, seg, idx }) => {
       const isActive = idx === frame.activeSegmentIndex;
-      const isPassing = Math.abs(frame.elapsedS - seg.cumDurationS) <= 55;
+      const isPassing = Math.abs(frame.elapsedS - seg.cumDurationS) <= passingWindowS;
       const isEndpoint = idx === 0 || idx === currentSegments.length - 1;
       marker.setZIndexOffset(isActive ? 650 : isEndpoint ? 500 : 300);
       const pinEl = marker.getElement?.()?.querySelector?.('.pln-pin');
@@ -298,6 +318,7 @@ export function createRouteMap(container, options = {}) {
     options.onFrame?.({
       ...frame,
       playing,
+      speedMultiplier: activeSpeedMultiplier,
       mounted: Boolean(map)
     });
   }
@@ -351,31 +372,50 @@ export function createRouteMap(container, options = {}) {
     }
 
     const colored = buildColoredRouteSegments(currentRoute, currentSegments);
-    for (const seg of colored) {
-      const poly = L.polyline(seg.latlngs, {
-        color: seg.color,
-        weight: 5.5,
-        opacity: seg.dashed ? 0.85 : 0.96,
-        dashArray: seg.dashed ? '7 7' : null,
-        lineCap: 'round',
-        lineJoin: 'round'
-      });
-      const rainLabel = seg.hasForecast ? `${fmtNum(seg.rainPct, 0)}%` : 'Data kosong';
-      poly.bindTooltip(
-        `<strong>${escapeHtml(seg.segment.name)}</strong><br>Peluang hujan: ${escapeHtml(rainLabel)}`,
-        { sticky: true, direction: 'top' }
+    if (colored.length > 0) {
+      for (const seg of colored) {
+        const poly = L.polyline(seg.latlngs, {
+          color: seg.color,
+          weight: 5.5,
+          opacity: seg.dashed ? 0.85 : 0.96,
+          dashArray: seg.dashed ? '7 7' : null,
+          lineCap: 'round',
+          lineJoin: 'round'
+        });
+        const rainLabel = seg.hasForecast ? `${fmtNum(seg.rainPct, 0)}%` : 'Data kosong';
+        poly.bindTooltip(
+          `<strong>${escapeHtml(seg.segment.name)}</strong><br>Peluang hujan: ${escapeHtml(rainLabel)}`,
+          { sticky: true, direction: 'top' }
+        );
+        poly.on('click', () => {
+          seek(seg.segment.cumDurationS);
+          options.onSelectSegment?.(seg.index);
+        });
+        routeGroup.addLayer(poly);
+      }
+    } else if (fullPts.length >= 2) {
+      // Geometry-only rendering when weather segments are unavailable
+      routeGroup.addLayer(
+        L.polyline(fullPts, {
+          color: MISSING_RAIN_COLOR,
+          weight: 5.5,
+          opacity: 0.9,
+          dashArray: '8 7',
+          lineCap: 'round',
+          lineJoin: 'round'
+        })
       );
-      poly.on('click', () => {
-        seek(seg.segment.cumDurationS);
-        options.onSelectSegment?.(seg.index);
-      });
-      routeGroup.addLayer(poly);
     }
+
+    const endpointLabels = {
+      origin: currentRoute?.origin?.name,
+      destination: currentRoute?.destination?.name
+    };
 
     currentSegments.forEach((seg, idx) => {
       const icon = L.divIcon({
         className: 'pln-pin-wrap',
-        html: samplePinHtml(idx, seg, currentSegments.length, false),
+        html: samplePinHtml(idx, seg, currentSegments.length, false, endpointLabels),
         iconSize: [0, 0]
       });
       const marker = L.marker([seg.lat, seg.lon], {
@@ -469,6 +509,7 @@ export function createRouteMap(container, options = {}) {
     currentRoute = route || null;
     currentSegments = Array.isArray(segments) ? segments : [];
     const total = isFiniteNum(currentRoute?.durationS) ? currentRoute.durationS : 0;
+    activeSpeedMultiplier = fixedSpeedMultiplier || computePlaybackSpeed(total);
     if (resetTime || elapsedS > total) {
       elapsedS = 0;
     }
@@ -529,7 +570,7 @@ export function createRouteMap(container, options = {}) {
       } else {
         const dtSec = Math.min(0.25, Math.max(0, (ts - lastTs) / 1000));
         lastTs = ts;
-        elapsedS += dtSec * speedMultiplier;
+        elapsedS += dtSec * activeSpeedMultiplier;
       }
 
       if (elapsedS >= total) {
@@ -598,6 +639,7 @@ export function createRouteMap(container, options = {}) {
     getState: () => ({
       ...interpolateRouteAtTime(currentRoute, elapsedS, currentSegments),
       playing,
+      speedMultiplier: activeSpeedMultiplier,
       mounted: Boolean(map)
     }),
     destroy

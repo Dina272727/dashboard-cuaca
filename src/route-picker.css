@@ -1,0 +1,36 @@
+/* Pemilih rute. Selektor berawalan .rp; token mengikuti :root Langit. */
+.rp { display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--line, #d4dce2); border-radius: var(--r-lg, 10px); background: var(--surface, #fff); color: var(--ink, #0f1c2a); }
+.rp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rp-kicker { margin: 0; font: 600 11px/1.35 var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--sub, #4e5e6d); }
+.rp-example { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.rp-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 10px 12px; }
+.rp-arrow { padding-top: 34px; color: var(--sub, #4e5e6d); font: 500 18px/1 var(--mono, monospace); }
+.rp-field { display: grid; gap: 6px; min-width: 0; }
+.rp-label { font-weight: 600; font-size: 14px; }
+.rp-combo { position: relative; }
+.rp-input { width: 100%; min-height: 44px; font-size: 15px; }
+.rp-field[data-state=ok] .rp-input { border-color: var(--ink, #0f1c2a); }
+.rp-field[data-state=error] .rp-input, .rp-input[aria-invalid=true] { border-color: #b42318; box-shadow: inset 0 0 0 1px #b42318; }
+.rp-meta { margin: 0; min-height: 18px; font: 500 12px/1.4 var(--mono, monospace); color: var(--sub, #4e5e6d); overflow-wrap: anywhere; }
+.rp-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); max-height: 280px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--surface, #fff); border: 1px solid var(--line-2, #aebbc6); border-radius: var(--r-md, 6px); box-shadow: var(--lift, 0 6px 16px #0f1c2a24); }
+.rp-list [role=option] { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--r-sm, 3px); cursor: pointer; }
+.rp-list [role=option]:hover, .rp-list [aria-selected=true] { background: var(--hover, #e5eaee); }
+.rp-list [aria-selected=true] { box-shadow: inset 3px 0 0 var(--ink, #0f1c2a); }
+.rp-opt-name { font-weight: 600; font-size: 14px; }
+.rp-opt-sub { font: 500 12px/1.35 var(--mono, monospace); color: var(--sub, #4e5e6d); overflow-wrap: anywhere; }
+.rp-note { padding: 8px 10px; font-size: 13px; color: var(--sub, #4e5e6d); }
+.rp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.rp-submit { background: var(--ink, #0f1c2a); border-color: var(--ink, #0f1c2a); color: #fff; }
+.rp-submit:hover:not(:disabled) { background: #22364b; }
+.rp-status { margin: 0; font-size: 13px; color: var(--sub, #4e5e6d); }
+.rp-status[data-kind=error] { color: #b42318; font-weight: 600; }
+.rp-status[data-kind=ok] { color: var(--ink, #0f1c2a); }
+.rp-privacy { margin: 0; font-size: 12px; line-height: 1.5; color: var(--sub, #4e5e6d); max-width: 90ch; }
+.rp-privacy code { font: 500 12px var(--mono, monospace); background: var(--hover, #e5eaee); padding: 0 4px; border-radius: 2px; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .rp { padding: 14px; }
+  .rp-fields { grid-template-columns: minmax(0, 1fr); }
+  .rp-arrow { display: none; }
+  .rp-submit { width: 100%; }
+}

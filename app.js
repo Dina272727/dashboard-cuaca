@@ -170,7 +170,7 @@ let contextKey=''
 function renderContext(zone,t){
   $('#context .tools').hidden=page==='perjalanan'
   if(page==='perjalanan'){
-    $('#page-date').textContent='Telkom University → Jalan Braga · Waktu aktif '+dateLabel(t,'Asia/Jakarta')+' · '+hourLabel(t,'Asia/Jakarta')
+    $('#page-date').textContent='Jam acuan dasbor · '+dateLabel(t,zone)+' · '+hourLabel(t,zone)
     return
   }
   $('#page-date').textContent=active().name+' · '+dateLabel(t,zone)+' · '+hourLabel(t,zone)
@@ -417,7 +417,8 @@ async function startCharts(){
 }
 async function startPlanner(){
   const {initPlanner}=await import('./src/planner.mjs')
-  const plan=initPlanner($('#aktivitas'),$('#perjalanan'),ps=>loadHours(ps,{air:false}).then(rainAhead))
+  const plan=initPlanner($('#aktivitas'),$('#perjalanan'),ps=>
+    loadHours(ps,{air:false,days:5,cellSelection:'nearest'}).then(rainAhead))
   let raw,ahead
   updatePlanner=s=>{
     if(s.hours!==raw){raw=s.hours;ahead=rainAhead(raw)}

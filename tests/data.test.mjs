@@ -37,6 +37,17 @@ test('respons lama tidak boleh mengganti kota terbaru',async()=>{
  resolve('Bandung')
  assert.equal(await slow,undefined)
 })
+test('prakiraan rute memakai sel terdekat dengan cache terpisah dari prakiraan darat',async()=>{
+ const requests=[]
+ const load=createLoader(async url=>{
+   requests.push(new URL(url).searchParams.get('cell_selection'))
+   return {ok:true,json:async()=>weather}
+ })
+ await load([place],{air:false})
+ await load([place],{air:false,cellSelection:'nearest'})
+ await load([place],{air:false,cellSelection:'nearest'})
+ assert.deepEqual(requests,[null,'nearest'])
+})
 test('rainAhead: hujan jam T diambil dari baris T+1 jam (Open-Meteo = jam sebelumnya)',()=>{
  const H=3600000
  const rows=[{placeId:'a',validUtc:H,rainPct:10,rainMm:0,tempC:20},{placeId:'b',validUtc:2*H,rainPct:90,rainMm:5},

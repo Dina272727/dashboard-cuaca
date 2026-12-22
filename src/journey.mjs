@@ -5,7 +5,28 @@ export const JOURNEY_METHODOLOGY_NOTE =
   'Pembandingan memakai peluang hujan tertinggi di antara titik sampel pada jam tiba masing-masing — bukan penjumlahan probabilitas sepanjang perjalanan.';
 
 export const JOURNEY_LIMITATIONS =
-  'Rute memakai profil mobil (Project OSRM / © OpenStreetMap contributors, ODbL) tanpa kondisi lalu lintas langsung, bukan profil motor, dan tidak menjamin kepastian hujan pada tiap ruas jalan.';
+  'Rute memakai profil mobil tanpa kondisi lalu lintas langsung, bukan profil motor, dan tidak menjamin kepastian hujan pada tiap ruas jalan.';
+
+export const JOURNEY_FERRY_NOTICE =
+  'Rute ini mencakup penyeberangan feri. Waktu tempuh belum menyertakan jadwal kapal, antrean pelabuhan, atau penundaan cuaca laut; prakiraan hujan mengikuti grid model Open-Meteo pada titik sampel.';
+
+export function resolveOriginZone(route, hours = []) {
+  if (Array.isArray(hours) && hours.length > 0) {
+    const samples = sampleRoutePoints(route, 2);
+    const originId = samples[0]?.placeId || route?.origin?.id;
+    const match = originId
+      ? hours.find((h) => h && h.placeId === originId && typeof h.zone === 'string' && h.zone.trim())
+      : hours.find((h) => h && typeof h.zone === 'string' && h.zone.trim());
+    if (match) return match.zone.trim();
+  }
+  if (typeof route?.origin?.zone === 'string' && route.origin.zone.trim()) {
+    return route.origin.zone.trim();
+  }
+  if (typeof route?.zone === 'string' && route.zone.trim()) {
+    return route.zone.trim();
+  }
+  return 'Asia/Jakarta';
+}
 
 export const DEFAULT_ROUTE_ENDPOINTS = {
   origin: {
@@ -87,8 +108,17 @@ export function sampleRoutePoints(route, maxSamples = MAX_ROUTE_SAMPLES) {
   const points = normalizeRoutePoints(route);
   if (points.length === 0) return [];
 
-  const routeId = typeof route.id === 'string' && route.id.trim() ? route.id.trim() : 'route';
-  const zone = typeof route.zone === 'string' && route.zone.trim() ? route.zone.trim() : 'Asia/Jakarta';
+  const routeId =
+    typeof route.id === 'string' && route.id.trim()
+      ? route.id.trim()
+      : `route-${coordKey(points[0].lat, points[0].lon)}-${coordKey(points[points.length - 1].lat, points[points.length - 1].lon)}`;
+  const originZone =
+    (typeof route.origin?.zone === 'string' && route.origin.zone.trim()) ||
+    (typeof route.zone === 'string' && route.zone.trim()) ||
+    'Asia/Jakarta';
+  const destZone =
+    (typeof route.destination?.zone === 'string' && route.destination.zone.trim()) ||
+    originZone;
   const limit = Math.min(MAX_ROUTE_SAMPLES, Math.max(2, Math.floor(Number(maxSamples) || MAX_ROUTE_SAMPLES)));
 
   const totalDurationS = isFiniteNum(route.durationS)
@@ -137,6 +167,8 @@ export function sampleRoutePoints(route, maxSamples = MAX_ROUTE_SAMPLES) {
       name = pt.roadName || `Titik sampel ${index + 1}`;
     }
 
+    const sampleZone = index === rawSamples.length - 1 ? destZone : originZone;
+
     return {
       index,
       placeId,
@@ -147,7 +179,7 @@ export function sampleRoutePoints(route, maxSamples = MAX_ROUTE_SAMPLES) {
       lon: round6(pt.lon),
       cumDurationS: round1(pt.cumDurationS),
       cumDistanceM: round1(pt.cumDistanceM),
-      zone
+      zone: sampleZone
     };
   });
 }
@@ -195,6 +227,10 @@ function indexHoursByPlaceAndTime(hours) {
 function buildSegmentFromHour(sample, arrivalUtc, hour) {
   const intervalStartUtc = Math.floor(arrivalUtc / HOUR_MS) * HOUR_MS;
   const intervalEndUtc = intervalStartUtc + HOUR_MS;
+  const zone =
+    hour && typeof hour.zone === 'string' && hour.zone.trim()
+      ? hour.zone.trim()
+      : sample.zone || 'Asia/Jakarta';
   const rainPct = hour && isFiniteNum(hour.rainPct) ? hour.rainPct : null;
   const rainMm = hour && isFiniteNum(hour.rainMm) ? hour.rainMm : null;
   const tempC = hour && isFiniteNum(hour.tempC) ? hour.tempC : null;
@@ -224,7 +260,7 @@ function buildSegmentFromHour(sample, arrivalUtc, hour) {
     arrivalUtc,
     intervalStartUtc,
     intervalEndUtc,
-    zone: sample.zone,
+    zone,
     hour: hour || null,
     rainPct,
     rainMm,
@@ -287,6 +323,8 @@ function summarizeOption(offsetHours, departureUtc, segments) {
 
   const firstInterval = segments[0]?.intervalStartUtc ?? null;
   const lastInterval = segments[segments.length - 1]?.intervalStartUtc ?? null;
+  const originZone = segments[0]?.zone || null;
+  const destinationZone = segments[segments.length - 1]?.zone || null;
 
   return {
     offsetHours,
@@ -301,6 +339,9 @@ function summarizeOption(offsetHours, departureUtc, segments) {
     peakRainPct,
     peakRainMm,
     uniqueGridCells: gridSet.size,
+    originZone,
+    destinationZone,
+    crossesTimezone: Boolean(originZone && destinationZone && originZone !== destinationZone),
     crossesHourBoundary: firstInterval !== null && lastInterval !== null && firstInterval !== lastInterval,
     isBest: false,
     statusNote: complete

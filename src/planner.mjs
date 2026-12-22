@@ -6,21 +6,27 @@ import {
 } from './activity.mjs';
 import {
   DEFAULT_ROUTE_ENDPOINTS,
+  JOURNEY_FERRY_NOTICE,
   JOURNEY_LIMITATIONS,
   JOURNEY_METHODOLOGY_NOTE,
   compareDepartures,
   fallbackOriginDestination,
+  journey,
+  resolveOriginZone,
   routeSamplePlaces
 } from './journey.mjs';
 import {
   RAIN_BANDS,
+  computePlaybackSpeed,
   createRouteMap,
-  rainStyleFor
+  rainStyleFor,
+  shortPlaceLabel
 } from './route-map.mjs';
+import { initRoutePicker } from './route-picker.mjs';
+import { fetchDrivingRoute } from './routing.mjs';
 
 const HOUR_MS = 3_600_000;
 const MIN_MS = 60_000;
-const PLAYBACK_SPEED_X = 60; // 1 menit waktu tempuh asli = 1 detik animasi
 
 const LIGHT_MODES = [
   { id: 'any', label: 'Bebas (siang/malam)', daylightRange: null, preferredHours: null },
@@ -50,6 +56,46 @@ function fmtNum(v, decimals = 1) {
     minimumFractionDigits: Number.isInteger(rounded) ? 0 : decimals,
     maximumFractionDigits: decimals
   }).format(rounded);
+}
+
+function fmtDurationBrief(seconds) {
+  if (!isFiniteNum(seconds) || seconds < 0) return '—';
+  const totalMin = Math.round(seconds / 60);
+  if (totalMin < 60) return `${totalMin} mnt`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `${h} jam ${m} mnt` : `${h} jam`;
+}
+
+function fmtSegmentOffset(seconds) {
+  if (!isFiniteNum(seconds) || seconds < 0) return '—';
+  if (seconds < 3600) return `+${fmtNum(seconds / 60, 1)} mnt`;
+  const totalMin = Math.round(seconds / 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `+${h}j ${m}m` : `+${h}j`;
+}
+
+function fmtElapsedPair(elapsedS, totalS) {
+  if (!isFiniteNum(totalS) || totalS <= 0) return '+0 mnt';
+  if (totalS < 3600) {
+    return `+${fmtNum(elapsedS / 60, 1)} / ${fmtNum(totalS / 60, 1)} mnt`;
+  }
+  const fmtHM = (s) => {
+    const mins = Math.round(s / 60);
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${h}j ${String(m).padStart(2, '0')}m`;
+  };
+  return `+${fmtHM(elapsedS)} / ${fmtHM(totalS)}`;
+}
+
+function toSafeErrorMessage(err, fallback) {
+  const raw = typeof err?.message === 'string' ? err.message.trim() : '';
+  if (!raw || raw.length > 220 || /<|>|https?:\/\/|TypeError|SyntaxError|Failed to fetch|NetworkError/i.test(raw)) {
+    return fallback;
+  }
+  return raw;
 }
 
 function zoneShortLabel(zone) {
@@ -265,7 +311,7 @@ function renderFallbackRouteSvg(route, segments) {
 
   const width = 420;
   const height = 260;
-  const padX = 48;
+  const padX = 56;
   const padY = 28;
   const innerW = width - padX * 2;
   const innerH = height - padY * 2;
@@ -299,16 +345,18 @@ function renderFallbackRouteSvg(route, segments) {
     })
     .join('');
 
+  const originLabel = shortPlaceLabel(route?.origin?.name || segments[0]?.name, 'Asal');
+  const destLabel = shortPlaceLabel(route?.destination?.name || segments[segments.length - 1]?.name, 'Tujuan');
   const startPt = project(segments[0].lat, segments[0].lon);
   const endPt = project(segments[segments.length - 1].lat, segments[segments.length - 1].lon);
 
   return `
-    <svg class="pln-route-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagram cadangan jalur rute Telkom University menuju Jalan Braga">
+    <svg class="pln-route-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagram cadangan jalur rute ${escapeHtml(route?.name || `${originLabel} ke ${destLabel}`)}">
       <rect x="0" y="0" width="${width}" height="${height}" fill="#eef1f3" />
       <polyline points="${polylinePoints}" fill="none" stroke="#8fa0af" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
       ${markersHtml}
-      <text x="${Math.max(10, startPt.x - 14)}" y="${Math.min(height - 8, startPt.y + 4)}" text-anchor="end" font-size="11" font-weight="700" fill="#0f1c2a">Telkom</text>
-      <text x="${Math.min(width - 10, endPt.x + 14)}" y="${Math.max(16, endPt.y + 4)}" font-size="11" font-weight="700" fill="#0f1c2a">Braga</text>
+      <text x="${Math.max(10, startPt.x - 14)}" y="${Math.min(height - 8, startPt.y + 4)}" text-anchor="end" font-size="11" font-weight="700" fill="#0f1c2a">${escapeHtml(originLabel)}</text>
+      <text x="${Math.min(width - 10, endPt.x + 14)}" y="${Math.max(16, endPt.y + 4)}" font-size="11" font-weight="700" fill="#0f1c2a">${escapeHtml(destLabel)}</text>
     </svg>
   `;
 }
@@ -316,6 +364,9 @@ function renderFallbackRouteSvg(route, segments) {
 export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) {
   const cssHost = activityRoot || journeyRoot;
   ensureStylesheet(cssHost);
+
+  const pickerInitFn = options.initRoutePicker || initRoutePicker;
+  const routingFetchFn = options.fetchDrivingRoute || fetchDrivingRoute;
 
   const state = {
     hours: [],
@@ -328,6 +379,9 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     lastActHoursRef: null,
     // Journey UI state
     journeyVisible: isElementVisible(journeyRoot),
+    routeMode: 'example', // 'example' | 'custom'
+    customOrigin: null,
+    customDestination: null,
     route: options.routeData || null,
     routeLoading: false,
     routeError: null,
@@ -337,18 +391,21 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     routeHoursError: null,
     routeHoursLoaded: false,
     routeReqSeq: 0,
+    activeAbort: null,
     followDashboardTime: true,
     customBaseHourUtc: null,
     minuteOffset: 0,
     selectedOptionIdx: 0,
     activeDepartureUtc: null,
     activeZone: 'Asia/Jakarta',
+    lastMapRouteId: null,
     lastMapOptionSig: null
   };
 
   let actRefs = null;
   let jrnRefs = null;
   let routeMap = null;
+  let routePicker = null;
   let visibilityObserver = null;
 
   function getEventTarget() {
@@ -768,12 +825,13 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
   }
 
   // =========================================================================
-  // JOURNEY PANEL (T9) — LEAFLET MAP + ANIMATED VEHICLE + DEFERRED LOAD
+  // JOURNEY PANEL (T9) — ROUTE PICKER + VALHALLA / STATIC + LEAFLET + WEATHER
   // =========================================================================
 
   function updatePlaybackHud(frame) {
     if (!jrnRefs || !frame) return;
-    const zone = state.activeZone || 'Asia/Jakarta';
+    const seg = frame.activeSegment;
+    const zone = seg?.zone || state.activeZone || 'Asia/Jakarta';
     const totalS = frame.totalDurationS || state.route?.durationS || 0;
     const elapsedS = frame.elapsedS || 0;
     const depUtc = state.activeDepartureUtc;
@@ -784,23 +842,27 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     jrnRefs.scrubber.value = String(Math.round(elapsedS));
     jrnRefs.scrubber.setAttribute(
       'aria-valuetext',
-      `${fmtNum(elapsedS / 60, 1)} dari ${fmtNum(totalS / 60, 1)} menit`
+      `${fmtDurationBrief(elapsedS)} dari ${fmtDurationBrief(totalS)}`
     );
 
     const simClock = isFiniteNum(depUtc) ? fmtHourMin(depUtc + elapsedS * 1000, zone) : '—';
-    const road = frame.roadName || frame.activeSegment?.name || 'Sepanjang rute';
-    const seg = frame.activeSegment;
+    const road = frame.roadName || seg?.name || 'Sepanjang rute';
     const rainText = seg && seg.hasForecast ? `${fmtNum(seg.rainPct, 0)}%` : 'Kosong';
     const rainStyle = seg ? rainStyleFor(seg.rainPct, seg.hasForecast) : rainStyleFor(null, false);
 
     jrnRefs.hudClock.textContent = `${simClock} ${zoneShortLabel(zone)}`;
-    jrnRefs.hudElapsed.textContent = `+${fmtNum(elapsedS / 60, 1)} / ${fmtNum(totalS / 60, 1)} mnt`;
+    jrnRefs.hudElapsed.textContent = fmtElapsedPair(elapsedS, totalS);
     jrnRefs.hudRoad.textContent = road;
     jrnRefs.hudRain.textContent = `Hujan ${rainText}`;
     jrnRefs.hudRain.style.backgroundColor = rainStyle.color;
     jrnRefs.hudRain.style.color = rainStyle.textColor;
 
-    // Highlight active segment row in table
+    if (jrnRefs.speedNote && totalS > 0) {
+      const mult = frame.speedMultiplier || computePlaybackSpeed(totalS);
+      const animSec = Math.max(1, Math.round(totalS / mult));
+      jrnRefs.speedNote.textContent = `Simulasi ${mult}× waktu tempuh asli (±${animSec} dtk)`;
+    }
+
     if (jrnRefs.detailEl) {
       jrnRefs.detailEl.querySelectorAll('tr[data-seg-idx]').forEach((tr) => {
         tr.classList.toggle('pln-row-active', Number(tr.dataset.segIdx) === frame.activeSegmentIndex);
@@ -809,7 +871,19 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
   }
 
   function mountJourney() {
-    if (!journeyRoot || typeof document === 'undefined') return;
+    if (!journeyRoot) return;
+    if (typeof document === 'undefined') {
+      if (typeof options.initRoutePicker === 'function') {
+        routePicker = options.initRoutePicker(journeyRoot, {
+          onRoute: (origin, destination) => handleCustomRoute(origin, destination),
+          onExample: () => handleExampleRoute(true)
+        });
+      }
+      if (options.L) {
+        routeMap = createRouteMap(journeyRoot, { L: options.L, onFrame: options.onFrame });
+      }
+      return;
+    }
     const needsPanelClass = !journeyRoot.classList.contains('panel');
     const wrap = document.createElement('div');
     wrap.className = `pln-scope${needsPanelClass ? ' panel pln-card-fallback' : ''}`;
@@ -817,10 +891,12 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       <div class="pln-header">
         <div class="pln-header-main">
           <h2 class="pln-title">Simulasi Rute &amp; Peluang Hujan</h2>
-          <p class="pln-subtitle" data-jrn-subtitle>Telkom University (Sukapura) → Jalan Braga · memuat informasi rute statis...</p>
+          <p class="pln-subtitle" data-jrn-subtitle>Pilih asal dan tujuan di Indonesia atau gunakan contoh Telkom University → Jalan Braga.</p>
         </div>
         <div class="pln-meta-pills" data-jrn-pills></div>
       </div>
+
+      <div class="pln-picker-host" data-jrn-picker></div>
 
       <div class="pln-journey-controls">
         <div class="pln-field">
@@ -839,7 +915,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
         </div>
         <div class="pln-journey-actions">
           <button type="button" class="pln-btn-secondary" data-jrn-sync>Ikuti waktu aktif</button>
-          <button type="button" class="pln-btn-secondary" data-jrn-reload>Muat ulang rute</button>
+          <button type="button" class="pln-btn-secondary" data-jrn-reload>Muat ulang cuaca</button>
         </div>
       </div>
 
@@ -859,14 +935,14 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           </div>
           <div class="pln-hud-readout" aria-live="off">
             <span class="pln-hud-chip pln-mono" data-jrn-hud-clock>—</span>
-            <span class="pln-hud-chip pln-mono" data-jrn-hud-elapsed>+0 / 14,1 mnt</span>
+            <span class="pln-hud-chip pln-mono" data-jrn-hud-elapsed>+0 mnt</span>
             <span class="pln-hud-road" data-jrn-hud-road>—</span>
             <span class="pln-hud-rain pln-mono" data-jrn-hud-rain>Hujan —</span>
           </div>
         </div>
 
         <div class="pln-map-viewport">
-          <div class="pln-map-canvas" data-jrn-map aria-label="Peta geografis rute Telkom University ke Jalan Braga dengan segmen berwarna peluang hujan"></div>
+          <div class="pln-map-canvas" data-jrn-map aria-label="Peta geografis rute perjalanan dengan segmen berwarna peluang hujan"></div>
           <div class="pln-map-fallback" data-jrn-map-fallback hidden></div>
           <div class="pln-map-notice" data-jrn-tile-notice role="status" hidden></div>
         </div>
@@ -878,7 +954,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
             ).join('')}
             <span class="pln-legend-item"><span class="pln-swatch pln-swatch-missing"></span>Data kosong</span>
           </div>
-          <span class="pln-field-note pln-mono">Simulasi ${PLAYBACK_SPEED_X}× waktu tempuh asli (±14 dtk)</span>
+          <span class="pln-field-note pln-mono" data-jrn-speed-note>Simulasi waktu tempuh asli</span>
         </div>
       </div>
 
@@ -887,6 +963,14 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     `;
 
     journeyRoot.appendChild(wrap);
+
+    const pickerHost = wrap.querySelector('[data-jrn-picker]');
+    if (pickerHost && typeof pickerInitFn === 'function') {
+      routePicker = pickerInitFn(pickerHost, {
+        onRoute: (origin, destination) => handleCustomRoute(origin, destination),
+        onExample: () => handleExampleRoute(true)
+      });
+    }
 
     const hourSelect = wrap.querySelector('[data-jrn-hour]');
     const minSelect = wrap.querySelector('[data-jrn-min]');
@@ -916,12 +1000,11 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     });
 
     wrap.querySelector('[data-jrn-reload]').addEventListener('click', () => {
-      void ensureRouteAndForecast(true);
+      void retryCurrentRouteOrWeather();
     });
 
     routeMap = createRouteMap(mapCanvas, {
       L: options.L,
-      speedMultiplier: PLAYBACK_SPEED_X,
       onFrame: updatePlaybackHud,
       onTileError: (msg) => {
         tileNotice.textContent = msg;
@@ -971,6 +1054,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       hudElapsed: wrap.querySelector('[data-jrn-hud-elapsed]'),
       hudRoad: wrap.querySelector('[data-jrn-hud-road]'),
       hudRain: wrap.querySelector('[data-jrn-hud-rain]'),
+      speedNote: wrap.querySelector('[data-jrn-speed-note]'),
       detailEl: wrap.querySelector('[data-jrn-detail]'),
       footerEl: wrap.querySelector('[data-jrn-footer]')
     };
@@ -981,54 +1065,38 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     if (typeof options.fetchRoute === 'function') return options.fetchRoute();
     const url = new URL('../data/route.json', import.meta.url);
     const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status} saat memuat data/route.json`);
+    if (!res.ok) throw new Error('Berkas contoh rute tidak dapat dimuat.');
     return res.json();
   }
 
-  async function ensureRouteAndForecast(force = false) {
-    if (!journeyRoot) return;
-    if (!force && (state.routeLoading || state.routeHoursLoading || state.routeHoursLoaded)) {
-      return;
-    }
-
+  function startNewRouteRequest() {
+    state.activeAbort?.abort();
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    state.activeAbort = ctrl;
     const reqSeq = ++state.routeReqSeq;
-    state.routeError = null;
-    state.routeHoursError = null;
+    routeMap?.pause();
+    return { reqSeq, signal: ctrl?.signal };
+  }
 
-    if (!state.route || force) {
-      state.routeLoading = true;
-      state.routeFallbackMode = false;
-      renderJourney();
-      try {
-        const loadedRoute = await fetchStaticRoute();
-        if (reqSeq !== state.routeReqSeq) return;
-        state.route = loadedRoute;
-        state.routeFallbackMode = false;
-      } catch (err) {
-        if (reqSeq !== state.routeReqSeq) return;
-        state.route = null;
-        state.routeFallbackMode = true;
-        state.routeError = err?.message || 'Gagal memuat data/route.json';
-      } finally {
-        if (reqSeq === state.routeReqSeq) {
-          state.routeLoading = false;
-        }
-      }
-    }
-
-    const targetPlaces = state.route
-      ? routeSamplePlaces(state.route, 8)
+  async function loadRouteWeather(reqSeq, targetRoute) {
+    const targetPlaces = targetRoute
+      ? routeSamplePlaces(targetRoute, 8)
       : [DEFAULT_ROUTE_ENDPOINTS.origin, DEFAULT_ROUTE_ENDPOINTS.destination];
 
     if (typeof loadHours !== 'function') {
+      if (reqSeq !== state.routeReqSeq) return;
       state.routeHours = state.hours;
       state.routeHoursLoaded = true;
+      state.routeHoursError = null;
+      state.routeHoursLoading = false;
       renderJourney();
       return;
     }
 
     state.routeHoursLoading = true;
+    state.routeHoursError = null;
     renderJourney();
+
     try {
       const fetched = await loadHours(targetPlaces);
       if (reqSeq !== state.routeReqSeq) return;
@@ -1037,12 +1105,154 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       state.routeHoursError = null;
     } catch (err) {
       if (reqSeq !== state.routeReqSeq) return;
-      state.routeHoursError = err?.message || 'Gagal memuat prakiraan untuk titik rute';
+      state.routeHours = [];
+      state.routeHoursLoaded = false;
+      state.routeHoursError = toSafeErrorMessage(
+        err,
+        'Prakiraan cuaca titik rute gagal dimuat. Periksa koneksi lalu coba muat ulang cuaca.'
+      );
     } finally {
       if (reqSeq === state.routeReqSeq) {
         state.routeHoursLoading = false;
         renderJourney();
       }
+    }
+  }
+
+  async function handleCustomRoute(origin, destination) {
+    if (!origin || !destination || !isFiniteNum(origin.lat) || !isFiniteNum(origin.lon) || !isFiniteNum(destination.lat) || !isFiniteNum(destination.lon)) {
+      throw new Error('Pilih titik asal dan tujuan yang valid terlebih dahulu.');
+    }
+
+    const { reqSeq, signal } = startNewRouteRequest();
+    state.routeMode = 'custom';
+    state.customOrigin = origin;
+    state.customDestination = destination;
+    state.routeLoading = true;
+    state.routeError = null;
+    state.routeFallbackMode = false;
+    state.routeHours = [];
+    state.routeHoursLoaded = false;
+    state.routeHoursError = null;
+    state.selectedOptionIdx = 0;
+    state.lastMapOptionSig = null;
+    renderJourney();
+
+    let nextRoute;
+    try {
+      nextRoute = await routingFetchFn(origin, destination, { signal });
+      if (!nextRoute || !Array.isArray(nextRoute.points) || nextRoute.points.length < 2) {
+        throw new Error('Geometri rute tidak lengkap.');
+      }
+    } catch (err) {
+      if (reqSeq !== state.routeReqSeq || signal?.aborted) {
+        return;
+      }
+      const safeMsg = toSafeErrorMessage(
+        err,
+        'Rute tidak dapat dihitung saat ini. Coba titik lain atau periksa koneksi.'
+      );
+      // Never fabricate a fake route or silently revert to Telkom-Braga
+      state.route = null;
+      state.routeLoading = false;
+      state.routeFallbackMode = false;
+      state.routeError = safeMsg;
+      state.routeHours = [];
+      state.routeHoursLoaded = false;
+      state.routeHoursLoading = false;
+      state.routeHoursError = null;
+      renderJourney();
+      throw new Error(safeMsg);
+    }
+
+    if (reqSeq !== state.routeReqSeq) return;
+
+    state.route = nextRoute;
+    state.routeLoading = false;
+    state.routeError = null;
+    state.routeFallbackMode = false;
+    state.lastMapRouteId = null;
+    renderJourney();
+
+    await loadRouteWeather(reqSeq, nextRoute);
+  }
+
+  async function handleExampleRoute(force = false) {
+    if (!journeyRoot) return;
+    if (
+      !force &&
+      state.routeMode === 'example' &&
+      (state.routeLoading || state.routeHoursLoading || state.routeHoursLoaded)
+    ) {
+      return;
+    }
+
+    const { reqSeq } = startNewRouteRequest();
+    state.routeMode = 'example';
+    state.customOrigin = null;
+    state.customDestination = null;
+    state.routeError = null;
+    state.routeHoursError = null;
+    state.selectedOptionIdx = 0;
+    state.lastMapOptionSig = null;
+
+    if (!state.route || state.route?.source?.provider === 'valhalla' || force) {
+      state.routeLoading = true;
+      state.routeFallbackMode = false;
+      state.routeHours = [];
+      state.routeHoursLoaded = false;
+      renderJourney();
+      try {
+        const loadedRoute = await fetchStaticRoute();
+        if (reqSeq !== state.routeReqSeq) return;
+        state.route = loadedRoute;
+        state.routeFallbackMode = false;
+        state.lastMapRouteId = null;
+        if (loadedRoute?.origin && loadedRoute?.destination) {
+          routePicker?.set?.(loadedRoute.origin, loadedRoute.destination);
+        }
+      } catch (err) {
+        if (reqSeq !== state.routeReqSeq) return;
+        const safeMsg = toSafeErrorMessage(err, 'Berkas contoh rute tidak tersedia.');
+        state.route = null;
+        state.routeLoading = false;
+        state.routeFallbackMode = true;
+        state.routeError = safeMsg;
+        await loadRouteWeather(reqSeq, null);
+        if (force) {
+          throw new Error(safeMsg);
+        }
+        return;
+      } finally {
+        if (reqSeq === state.routeReqSeq) {
+          state.routeLoading = false;
+        }
+      }
+    }
+
+    if (reqSeq !== state.routeReqSeq) return;
+    renderJourney();
+    await loadRouteWeather(reqSeq, state.route);
+  }
+
+  async function retryCurrentRouteOrWeather() {
+    if (state.route && !state.routeFallbackMode) {
+      const { reqSeq } = startNewRouteRequest();
+      await loadRouteWeather(reqSeq, state.route);
+      return;
+    }
+    if (state.routeMode === 'custom' && state.customOrigin && state.customDestination) {
+      try {
+        await handleCustomRoute(state.customOrigin, state.customDestination);
+      } catch {
+        // Error banner already rendered in statusEl
+      }
+      return;
+    }
+    try {
+      await handleExampleRoute(true);
+    } catch {
+      // Error banner already rendered in statusEl
     }
   }
 
@@ -1070,9 +1280,23 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       return;
     }
 
-    // Became visible: kick off deferred route & forecast loading, mount map if ready, invalidate size
-    if (!state.routeHoursLoaded && !state.routeLoading && !state.routeHoursLoading) {
-      void ensureRouteAndForecast(false);
+    if (
+      state.routeMode === 'example' &&
+      !state.route &&
+      !state.routeHoursLoaded &&
+      !state.routeLoading &&
+      !state.routeHoursLoading &&
+      !state.routeError
+    ) {
+      void handleExampleRoute(false);
+    } else if (
+      state.route &&
+      !state.routeHoursLoaded &&
+      !state.routeHoursLoading &&
+      !state.routeHoursError
+    ) {
+      const { reqSeq } = startNewRouteRequest();
+      void loadRouteWeather(reqSeq, state.route);
     }
 
     if (!wasVisible || !routeMap?.isMounted()) {
@@ -1085,7 +1309,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
 
   function setupVisibilityListeners() {
     if (!journeyRoot) return;
-    const evtTarget = options.eventTarget || (typeof window !== 'undefined' ? window : null);
+    const evtTarget = getEventTarget();
     if (evtTarget && typeof evtTarget.addEventListener === 'function') {
       evtTarget.addEventListener('langit:page', (evt) => {
         const page = evt?.detail?.page;
@@ -1157,68 +1381,161 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     return chosenBase + state.minuteOffset * MIN_MS;
   }
 
+  function renderMapStage(route, segments, departureUtc, optionSig) {
+    if (!jrnRefs || !route) return;
+    jrnRefs.stageEl.hidden = false;
+    state.activeDepartureUtc = departureUtc;
+
+    jrnRefs.mapCanvas.setAttribute(
+      'aria-label',
+      `Peta geografis rute ${route.name || 'perjalanan'} dengan segmen berwarna peluang hujan`
+    );
+
+    const routeChanged = route.id !== state.lastMapRouteId;
+    const optionChanged = optionSig !== state.lastMapOptionSig || routeChanged;
+    state.lastMapRouteId = route.id;
+    state.lastMapOptionSig = optionSig;
+
+    if (state.journeyVisible && routeMap) {
+      const wasMounted = routeMap.isMounted();
+      const mounted = routeMap.mount();
+      const justMounted = !wasMounted && mounted;
+      const shouldFit = justMounted || routeChanged;
+      if (mounted) {
+        jrnRefs.mapCanvas.hidden = false;
+        jrnRefs.mapFallback.hidden = true;
+        routeMap.setData(route, segments, { fit: shouldFit, resetTime: optionChanged });
+        scheduleInvalidate(shouldFit);
+      } else {
+        jrnRefs.mapCanvas.hidden = true;
+        jrnRefs.mapFallback.hidden = false;
+        jrnRefs.mapFallback.innerHTML = `
+          ${renderFallbackRouteSvg(route, segments)}
+          <p class="pln-field-note" style="margin:6px 0 0;">Peta interaktif Leaflet tidak tersedia; menampilkan diagram jalur cadangan.</p>
+        `;
+        routeMap.setData(route, segments, { fit: false, resetTime: optionChanged });
+      }
+    }
+  }
+
   function renderJourney() {
-    if (!jrnRefs) return;
-    const zone = state.route?.zone || 'Asia/Jakarta';
-    const departureUtc = resolveDepartureUtc(zone);
-    state.activeZone = zone;
+    const originZone = resolveOriginZone(state.route, state.routeHours);
+    const departureUtc = resolveDepartureUtc(originZone);
+    state.activeZone = originZone;
+
+    if (!jrnRefs) {
+      if (routeMap && state.journeyVisible && state.route && !state.routeLoading) {
+        const segs = state.routeHoursLoaded && !state.routeHoursError
+          ? journey(state.route, departureUtc, state.routeHours, { maxSamples: 8 })
+          : journey(state.route, departureUtc, [], { maxSamples: 8 });
+        routeMap.mount();
+        routeMap.setData(state.route, segs, { fit: state.route.id !== state.lastMapRouteId });
+        state.lastMapRouteId = state.route.id;
+      } else if (!state.route) {
+        routeMap?.pause();
+      }
+      return;
+    }
+
+    const isValhalla = state.route?.source?.provider === 'valhalla';
+    const hasFerry = Boolean(state.route?.hasFerry);
 
     if (state.route) {
       const km = fmtNum(state.route.distanceM / 1000, 1);
-      const mins = Math.round(state.route.durationS / 60);
-      jrnRefs.subtitle.textContent = `${state.route.name} · ${km} km · ±${mins} menit via ${state.route.summary || 'jalur utama'} (profil mobil, tanpa lalu lintas langsung).`;
+      const durText = fmtDurationBrief(state.route.durationS);
+      const profileText = hasFerry
+        ? 'profil mobil + feri, tanpa lalu lintas langsung'
+        : 'profil mobil, tanpa lalu lintas langsung';
+      jrnRefs.subtitle.textContent = `${state.route.name} · ${km} km · ±${durText}${state.route.summary ? ` via ${state.route.summary}` : ''} (${profileText}).`;
       jrnRefs.pills.innerHTML = `
-        <span class="pln-pill pln-pill-accent pln-mono">${escapeHtml(km)} km · ±${mins} mnt</span>
-        <span class="pln-pill">Profil mobil (statis)</span>
+        <span class="pln-pill pln-pill-accent pln-mono">${escapeHtml(km)} km · ±${escapeHtml(durText)}</span>
+        <span class="pln-pill">${isValhalla ? 'Rute dinamis (Valhalla)' : 'Contoh statis'}</span>
+        ${hasFerry ? '<span class="pln-pill pln-pill-warn">Melintasi feri</span>' : ''}
+        <span class="pln-pill pln-mono">${escapeHtml(zoneShortLabel(originZone))}</span>
       `;
     } else if (state.routeFallbackMode) {
       jrnRefs.subtitle.textContent = 'Telkom University (Sukapura) & Jalan Braga · mode cadangan asal dan tujuan.';
       jrnRefs.pills.innerHTML = '<span class="pln-pill pln-pill-warn">Fallback asal &amp; tujuan</span>';
+    } else if (state.routeLoading) {
+      jrnRefs.subtitle.textContent =
+        state.routeMode === 'custom' && state.customOrigin && state.customDestination
+          ? `Menghitung rute ${state.customOrigin.name} → ${state.customDestination.name}…`
+          : 'Memuat informasi contoh rute statis…';
+      jrnRefs.pills.innerHTML = '<span class="pln-pill">Menghitung rute…</span>';
+    } else if (state.routeError) {
+      jrnRefs.subtitle.textContent = 'Rute belum tersedia. Pilih asal/tujuan lain atau gunakan tombol contoh di atas.';
+      jrnRefs.pills.innerHTML = '<span class="pln-pill pln-pill-danger">Rute gagal</span>';
     } else if (!state.journeyVisible && !state.routeHoursLoaded) {
       jrnRefs.pills.innerHTML = '<span class="pln-pill">Menunggu halaman dibuka</span>';
     } else {
-      jrnRefs.pills.innerHTML = '<span class="pln-pill">Memuat rute...</span>';
+      jrnRefs.pills.innerHTML = '<span class="pln-pill">Siap memilih rute</span>';
     }
 
     // Status banners
     const statusParts = [];
-    if (state.routeLoading || state.routeHoursLoading) {
+    if (state.routeLoading) {
       statusParts.push(`
         <div class="pln-callout">
-          <p class="pln-callout-title">Memuat prakiraan titik rute...</p>
-          <p>Mengambil prakiraan per jam untuk titik sampel rute dari Open-Meteo.</p>
+          <p class="pln-callout-title">Menghitung jalur rute…</p>
+          <p>Menunggu jalur mobil dan estimasi waktu tempuh dari layanan rute.</p>
+        </div>
+      `);
+    } else if (state.routeError && !state.route && !state.routeFallbackMode) {
+      statusParts.push(`
+        <div class="pln-callout pln-callout-danger">
+          <p class="pln-callout-title">Rute tidak dapat dimuat</p>
+          <p>${escapeHtml(state.routeError)}</p>
+        </div>
+      `);
+    }
+
+    if (hasFerry && state.route) {
+      statusParts.push(`
+        <div class="pln-callout pln-callout-warn">
+          <p class="pln-callout-title">Keterbatasan penyeberangan feri</p>
+          <p>${escapeHtml(JOURNEY_FERRY_NOTICE)}</p>
+        </div>
+      `);
+    }
+
+    if (state.routeHoursLoading) {
+      statusParts.push(`
+        <div class="pln-callout">
+          <p class="pln-callout-title">Memuat prakiraan titik rute…</p>
+          <p>Mengambil prakiraan per jam untuk hingga 8 titik sampel berdasarkan waktu tempuh dari Open-Meteo.</p>
         </div>
       `);
     }
     if (state.routeHoursError) {
       statusParts.push(`
         <div class="pln-callout pln-callout-danger">
-          <p class="pln-callout-title">Gagal memuat prakiraan rute</p>
-          <p>${escapeHtml(state.routeHoursError)}. Klik “Muat ulang rute” untuk mencoba lagi.</p>
+          <p class="pln-callout-title">Prakiraan cuaca titik rute gagal dimuat</p>
+          <p>${escapeHtml(state.routeHoursError)} ${state.route ? 'Geometri jalur rute tetap ditampilkan tanpa rekomendasi waktu berangkat.' : ''}</p>
         </div>
       `);
     }
     jrnRefs.statusEl.innerHTML = statusParts.join('');
 
-    // Preserve lead fix (d28e67d): Do not recommend a departure using empty or stale route samples.
-    if (
-      state.routeLoading ||
-      state.routeHoursLoading ||
-      state.routeHoursError ||
-      (!state.routeHoursLoaded && !state.routeFallbackMode)
-    ) {
+    // While route itself is loading or failed without fallback: clear comparison, map, and table (no fake route!)
+    if (state.routeLoading || (!state.route && !state.routeFallbackMode)) {
       routeMap?.pause();
       jrnRefs.compareEl.replaceChildren();
       jrnRefs.stageEl.hidden = true;
       jrnRefs.detailEl.replaceChildren();
-      renderJourneyFooter(zone);
+      renderJourneyFooter(originZone);
       return;
     }
 
-    // Fallback mode when route.json failed
+    // Static example fallback mode when data/route.json failed
     if (state.routeFallbackMode) {
       routeMap?.pause();
       jrnRefs.stageEl.hidden = true;
+      if (state.routeHoursLoading || state.routeHoursError || !state.routeHoursLoaded) {
+        jrnRefs.compareEl.replaceChildren();
+        jrnRefs.detailEl.replaceChildren();
+        renderJourneyFooter(originZone);
+        return;
+      }
       const fb = fallbackOriginDestination(
         DEFAULT_ROUTE_ENDPOINTS.origin,
         DEFAULT_ROUTE_ENDPOINTS.destination,
@@ -1231,17 +1548,27 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           <p>${escapeHtml(fb.notice)}</p>
         </div>
       `;
-      jrnRefs.detailEl.innerHTML = renderSegmentsTable(fb.segments, zone, true);
-      renderJourneyFooter(zone);
+      jrnRefs.detailEl.innerHTML = renderSegmentsTable(fb.segments, originZone, true);
+      renderJourneyFooter(originZone);
       return;
     }
 
-    if (!state.route) {
-      routeMap?.pause();
-      jrnRefs.stageEl.hidden = true;
+    // Route geometry IS loaded, but weather is loading or failed:
+    // Keep lead fix (d28e67d): withhold departure recommendations, YET display real route geometry!
+    if (state.routeHoursLoading || state.routeHoursError || !state.routeHoursLoaded) {
       jrnRefs.compareEl.replaceChildren();
       jrnRefs.detailEl.replaceChildren();
-      renderJourneyFooter(zone);
+      const geomOnlySegments = journey(state.route, departureUtc, [], { maxSamples: 8 });
+      renderMapStage(
+        state.route,
+        geomOnlySegments,
+        departureUtc,
+        `geom-only|${state.route.id}|${departureUtc}`
+      );
+      if (routeMap) {
+        updatePlaybackHud(routeMap.getState());
+      }
+      renderJourneyFooter(originZone);
       return;
     }
 
@@ -1263,6 +1590,11 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
         const peakText = isFiniteNum(opt.peakRainPct) ? `${fmtNum(opt.peakRainPct, 0)}%` : '—';
         const mmText = isFiniteNum(opt.peakRainMm) ? `${fmtNum(opt.peakRainMm, 1)} mm` : '—';
         const shiftText = opt.crossesHourBoundary ? ' · Lintas jam' : '';
+        const depZone = opt.originZone || originZone;
+        const arrZone = opt.destinationZone || depZone;
+        const fullTimeText = opt.crossesTimezone
+          ? `${fmtHourMin(opt.departureUtc, depZone)} ${zoneShortLabel(depZone)} → ${fmtHourMin(opt.arrivalEndUtc, arrZone)} ${zoneShortLabel(arrZone)}`
+          : `${fmtHourMin(opt.departureUtc, depZone)} → ${fmtHourMin(opt.arrivalEndUtc, depZone)} ${zoneShortLabel(depZone)}`;
         const miniBars = opt.segments
           .map((seg, sIdx) => {
             const st = rainStyleFor(seg.rainPct, seg.hasForecast);
@@ -1276,7 +1608,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
               <span class="pln-option-label"><span class="pln-opt-full">${escapeHtml(opt.label)}</span><span class="pln-opt-short">${escapeHtml(shortLabel)}</span></span>
               ${badge}
             </div>
-            <div class="pln-option-time pln-mono"><span class="pln-opt-full">${escapeHtml(fmtHourMin(opt.departureUtc, zone))} → ${escapeHtml(fmtHourMin(opt.arrivalEndUtc, zone))} ${zoneShortLabel(zone)}</span><span class="pln-opt-short">${escapeHtml(fmtHourMin(opt.departureUtc, zone))}</span></div>
+            <div class="pln-option-time pln-mono"><span class="pln-opt-full">${escapeHtml(fullTimeText)}</span><span class="pln-opt-short">${escapeHtml(fmtHourMin(opt.departureUtc, depZone))}</span></div>
             <div class="pln-option-peak-row">
               <div class="pln-option-peak pln-mono">${escapeHtml(peakText)}</div>
               <span class="pln-option-peak-cap">maks</span>
@@ -1326,48 +1658,26 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     }
 
     const activeOpt = comparison.options[state.selectedOptionIdx] || comparison.options[0];
-    state.activeDepartureUtc = activeOpt.departureUtc;
-
-    // Show map stage and mount Leaflet lazily ONLY when #perjalanan is visible
-    jrnRefs.stageEl.hidden = false;
-    const optionSig = `${activeOpt.departureUtc}|${state.selectedOptionIdx}|${activeOpt.validSamples}|${activeOpt.peakRainPct}`;
-    const optionChanged = optionSig !== state.lastMapOptionSig;
-    state.lastMapOptionSig = optionSig;
-
-    if (state.journeyVisible && routeMap) {
-      const wasMounted = routeMap.isMounted();
-      const mounted = routeMap.mount();
-      const justMounted = !wasMounted && mounted;
-      if (mounted) {
-        jrnRefs.mapCanvas.hidden = false;
-        jrnRefs.mapFallback.hidden = true;
-        routeMap.setData(state.route, activeOpt.segments, { fit: justMounted, resetTime: optionChanged });
-        scheduleInvalidate(justMounted);
-      } else {
-        // Leaflet not loaded (e.g. CDN offline): fallback static diagram inside map viewport
-        jrnRefs.mapCanvas.hidden = true;
-        jrnRefs.mapFallback.hidden = false;
-        jrnRefs.mapFallback.innerHTML = `
-          ${renderFallbackRouteSvg(state.route, activeOpt.segments)}
-          <p class="pln-field-note" style="margin:6px 0 0;">Peta interaktif Leaflet tidak tersedia; menampilkan diagram jalur cadangan.</p>
-        `;
-        routeMap.setData(state.route, activeOpt.segments, { fit: false, resetTime: optionChanged });
-      }
-    }
+    const optionSig = `${state.route.id}|${activeOpt.departureUtc}|${state.selectedOptionIdx}|${activeOpt.validSamples}|${activeOpt.peakRainPct}`;
+    renderMapStage(state.route, activeOpt.segments, activeOpt.departureUtc, optionSig);
 
     const gridNotice =
       activeOpt.uniqueGridCells > 0
         ? `Seluruh ${activeOpt.totalSamples} titik sampel dipetakan ke ${activeOpt.uniqueGridCells} sel grid prakiraan Open-Meteo.`
         : 'Koordinat sel grid prakiraan belum tersedia pada sampel ini.';
 
+    const tzNotice = activeOpt.crossesTimezone
+      ? ' · Rute melintasi zona waktu; setiap baris menampilkan jam setempat titik sampel.'
+      : '';
+
     jrnRefs.detailEl.innerHTML = `
       <div class="pln-detail-block">
         <div class="pln-detail-head">
-          <h3 class="pln-detail-title">Rincian segmen · ${escapeHtml(activeOpt.label)} (${escapeHtml(fmtHourMin(activeOpt.departureUtc, zone))} ${zoneShortLabel(zone)})</h3>
+          <h3 class="pln-detail-title">Rincian segmen · ${escapeHtml(activeOpt.label)} (${escapeHtml(fmtHourMin(activeOpt.departureUtc, originZone))} ${zoneShortLabel(originZone)})</h3>
           <span class="pln-field-note">Klik baris untuk memindahkan penanda kendaraan ke ruas tersebut</span>
         </div>
-        ${renderSegmentsTable(activeOpt.segments, zone, false)}
-        <p class="pln-field-note" style="margin-top:8px;">${escapeHtml(gridNotice)}</p>
+        ${renderSegmentsTable(activeOpt.segments, originZone, false)}
+        <p class="pln-field-note" style="margin-top:8px;">${escapeHtml(gridNotice + tzNotice)}</p>
       </div>
     `;
 
@@ -1389,18 +1699,18 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       });
     });
 
-    // Sync active row highlight with current vehicle position
     if (routeMap) {
       updatePlaybackHud(routeMap.getState());
     }
 
-    renderJourneyFooter(zone);
+    renderJourneyFooter(originZone);
   }
 
-  function renderSegmentsTable(segments, zone, isFallback) {
+  function renderSegmentsTable(segments, fallbackZone, isFallback) {
     let prevInterval = null;
     const rowsHtml = segments
       .map((seg, idx) => {
+        const segZone = seg.zone || fallbackZone || 'Asia/Jakarta';
         const shifted = !isFallback && prevInterval !== null && seg.intervalStartUtc !== prevInterval;
         prevInterval = seg.intervalStartUtc;
 
@@ -1409,11 +1719,9 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           : shifted
             ? 'pln-row-shift'
             : '';
-        const durationText = isFallback ? '—' : `+${fmtNum(seg.cumDurationS / 60, 1)} mnt`;
-        const arrivalText = isFallback
-          ? fmtHourMin(seg.arrivalUtc, zone)
-          : `${fmtHourMin(seg.arrivalUtc, zone)} ${zoneShortLabel(zone)}`;
-        const intervalText = `${fmtHourMin(seg.intervalStartUtc, zone)}–${fmtHourMin(seg.intervalEndUtc, zone)}`;
+        const durationText = isFallback ? '—' : fmtSegmentOffset(seg.cumDurationS);
+        const arrivalText = `${fmtHourMin(seg.arrivalUtc, segZone)} ${zoneShortLabel(segZone)}`;
+        const intervalText = `${fmtHourMin(seg.intervalStartUtc, segZone)}–${fmtHourMin(seg.intervalEndUtc, segZone)} ${zoneShortLabel(segZone)}`;
         const rainPctText = seg.rainPct !== null ? `${fmtNum(seg.rainPct, 0)}%` : 'Tidak tersedia';
         const rainMmText = seg.rainMm !== null ? `${fmtNum(seg.rainMm, 1)} mm` : '—';
         const tempText = seg.tempC !== null ? `${fmtNum(seg.tempC, 1)} °C` : '—';
@@ -1473,10 +1781,15 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     const routeSnapStr = state.route && isFiniteNum(state.route.fetchedUtc)
       ? fmtDateTime(state.route.fetchedUtc, zone)
       : '—';
+    const isValhalla = state.route?.source?.provider === 'valhalla';
+
+    const routeSourceHtml = isValhalla
+      ? `Rute dinamis (dihitung ${escapeHtml(routeSnapStr)}) oleh <a href="https://valhalla.github.io/valhalla/" target="_blank" rel="noopener noreferrer">Valhalla</a> melalui server <a href="https://valhalla.openstreetmap.de/" target="_blank" rel="noopener noreferrer">FOSSGIS e.V.</a> berbasis peta <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Perbaiki peta OpenStreetMap</a>.`
+      : `Contoh statis lokal (<code>data/route.json</code>, diambil ${escapeHtml(routeSnapStr)}) hasil <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">Project OSRM</a> berbasis peta <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Perbaiki peta OpenStreetMap</a>. Rute dinamis memakai <a href="https://valhalla.openstreetmap.de/" target="_blank" rel="noopener noreferrer">Valhalla FOSSGIS</a>.`;
 
     jrnRefs.footerEl.innerHTML = `
-      <p><strong>Batasan:</strong> ${escapeHtml(JOURNEY_LIMITATIONS)}</p>
-      <p><strong>Sumber rute &amp; atribusi:</strong> Rute statis lokal (<code>data/route.json</code>, diambil ${escapeHtml(routeSnapStr)}) hasil <a href="https://project-osrm.org/" target="_blank" rel="noopener noreferrer">Project OSRM</a> berbasis peta <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a>. Rute disimpan statis agar halaman tidak mengirim trafik publik ke <a href="https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy" target="_blank" rel="noopener noreferrer">server demo OSRM</a>.</p>
+      <p><strong>Batasan:</strong> ${escapeHtml(JOURNEY_LIMITATIONS)} Penyeberangan feri hanya diperkirakan dari jaringan peta tanpa jadwal kapal, antrean pelabuhan, atau kondisi laut; prakiraan hujan berasal dari sel grid model pada titik sampel.</p>
+      <p><strong>Sumber rute &amp; atribusi:</strong> ${routeSourceHtml}</p>
       <p><strong>Sumber prakiraan:</strong> <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo Weather Forecast API</a> · Diambil: ${escapeHtml(fetchedStr)}.</p>
     `;
   }
@@ -1487,7 +1800,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
 
   // Defer route + tile loading until #perjalanan is actually visible
   if (journeyRoot && state.journeyVisible) {
-    void ensureRouteAndForecast(false);
+    void handleExampleRoute(false);
   } else {
     renderJourney();
   }
@@ -1498,7 +1811,6 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     if (view && typeof view === 'object') state.view = { ...state.view, ...view };
 
     renderActivity(false);
-    // Sync visibility in case DOM changed before update
     const visNow = isElementVisible(journeyRoot);
     if (visNow !== state.journeyVisible) {
       handleJourneyVisibility(visNow);
