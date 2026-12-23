@@ -67,7 +67,8 @@ nav a.active,nav a:hover{color:var(--ink);border-color:currentColor}
 .heading{justify-content:space-between;align-items:end;margin:30px 0 20px;gap:16px}
 .stamp{color:var(--sub);font:500 13px/1.4 var(--mono);margin-top:10px;gap:8px;flex-wrap:wrap}
 #kind{font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--ink);border:1px solid var(--ink);padding:4px 6px 3px;border-radius:var(--r-sm);margin-left:2px}
-#locate,#close{width:42px;padding:0}
+#close{width:42px;padding:0}
+#locate{gap:6px;white-space:nowrap}
 #search{color:var(--sub);min-width:178px;justify-content:start;font-weight:500}
 
 /* panel */
@@ -121,11 +122,12 @@ nav a.active,nav a:hover{color:var(--ink);border-color:currentColor}
 .map-shell{padding:0;position:relative;overflow:hidden;isolation:isolate;min-height:375px;background:#dfe5e8}
 #map{position:absolute;inset:0;z-index:0;font-family:var(--font)}
 .leaflet-tile-pane{filter:grayscale(.88) contrast(.92) brightness(1.05)}
-.layer,#fit,#scale,#map-error:not(:empty){position:absolute;background:var(--surface);box-shadow:var(--lift);border-radius:var(--r-md)}
+.layer,#scale,#map-error:not(:empty){position:absolute;background:var(--surface);box-shadow:var(--lift);border-radius:var(--r-md)}
 .layer{top:14px;left:14px;gap:4px;padding:0 10px;color:var(--ink)}
 .layer select{background:none;border:none;padding:0 4px;color:var(--ink)}
-#fit,#expand{top:14px;right:66px;width:42px;padding:0;border:0;box-shadow:var(--lift);position:absolute}
-#expand{right:14px}
+#fit,#expand{top:14px;border:0;box-shadow:var(--lift);position:absolute}
+#fit{right:66px;padding-inline:12px;font-size:13px;white-space:nowrap}
+#expand{right:14px;width:42px;padding:0}
 #scale{left:14px;bottom:18px;padding:9px 12px;font-size:12px;display:block;text-align:left;border:0}
 #scale strong:after{content:" ⓘ";font-weight:400;color:var(--sub)}
 #scale::after{content:attr(data-coverage);display:block;color:var(--sub);margin-top:4px;font-size:11px}
@@ -300,7 +302,7 @@ dialog::backdrop{background:#0f1c2a73}
  .stats div{column-gap:1px}
  #map .leaflet-control-zoom{margin-right:10px}
  .layer{left:10px;top:10px}
- #fit{top:10px;right:58px}
+ #fit{top:60px;right:10px;min-height:44px}
  #expand{top:10px;right:10px}
  #scale{padding:7px 9px}
  #map-detail button{font-size:12px}

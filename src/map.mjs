@@ -123,7 +123,7 @@ export function initMap(root,select,add) {
     }
     last=active
     overlay(view)
-    document.querySelector('#map-locations').textContent=points.length+' lokasi'
+    document.querySelector('#map-locations').textContent=`Daftar lokasi (${points.length})`
     for(const [id,m] of markers) if(!points.some(p=>p.id===id)){m.remove();markers.delete(id)}
     for(const p of points){
       const html=document.createElement('div')
