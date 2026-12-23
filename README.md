@@ -70,7 +70,7 @@ Proyek statis menggunakan direktori utama sebagai akar situs, tanpa proses build
 
 ## Anggota
 - Jian Hazel Sitorus (103012300187)
-- Al Madinatul Munawara (NIM belum dikonfirmasi)
-- Auliya Marifah (NIM belum dikonfirmasi)
-- Mikhael Restu Mahardhika (NIM belum dikonfirmasi)
-- Mauliani Rahma Fazwat (NIM belum dikonfirmasi)
+- Al Madinatul Munawara (103012300425)
+- Auliya Marifah (103012300043)
+- Mikhael Restu Mahardhika (103012300277)
+- Mauliani Rahma Fazwat (103012300112)
