@@ -436,8 +436,8 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     wrap.innerHTML = `
       <div class="pln-header">
         <div class="pln-header-main">
-          <h2 class="pln-title">Rekomendasi Jam Aktivitas</h2>
-          <p class="pln-subtitle" data-act-subtitle>Memilih jendela jam berurutan berdasarkan preferensi cuaca yang dapat dihitung ulang.</p>
+          <h2 class="pln-title">Pilih aktivitas dan durasi</h2>
+          <p class="pln-subtitle">Rekomendasi dihitung mulai dari jam yang dipilih di atas.</p>
         </div>
         <div class="pln-meta-pills" data-act-pills></div>
       </div>
@@ -583,7 +583,6 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
 
     actRefs = {
       wrap,
-      subtitle: wrap.querySelector('[data-act-subtitle]'),
       pills: wrap.querySelector('[data-act-pills]'),
       presetsEl,
       presetDesc: wrap.querySelector('[data-act-preset-desc]'),
@@ -711,7 +710,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
 
   function renderActivity(force = false) {
     if (!actRefs) return;
-    const { place, placeId, zone } = activePlaceAndZone();
+    const { placeId, zone } = activePlaceAndZone();
     const nowUtc = isFiniteNum(state.view?.atUtc) ? state.view.atUtc : null;
 
     const placeHours = Array.isArray(state.hours)
@@ -752,11 +751,8 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
     const prefs = buildPreferencesFromState(state.act, placeId, zone, nowUtc);
     const report = evaluateActivity(placeHours, prefs, state.act.durationHours);
 
-    actRefs.subtitle.textContent = `Evaluasi untuk ${place.name} (${zoneShortLabel(zone)}) mulai dari waktu aktif dashboard.`;
     actRefs.pills.innerHTML = `
-      <span class="pln-pill pln-pill-accent">${escapeHtml(place.name)}</span>
-      <span class="pln-pill pln-mono">Acuan: ${escapeHtml(nowUtc ? fmtDateTime(nowUtc, zone) : 'Semua jam')}</span>
-      <span class="pln-pill pln-mono">${report.windows.length} jendela cocok</span>
+      <span class="pln-pill pln-mono">${report.windows.length} pilihan waktu</span>
     `;
 
     const activePreviewText = report.activeCriteria
@@ -914,7 +910,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           </select>
         </div>
         <div class="pln-journey-actions">
-          <button type="button" class="pln-btn-secondary" data-jrn-sync>Ikuti waktu aktif</button>
+          <button type="button" class="pln-btn-secondary" data-jrn-sync>Ikuti jam dasbor</button>
           <button type="button" class="pln-btn-secondary" data-jrn-reload>Muat ulang cuaca</button>
         </div>
       </div>
@@ -927,7 +923,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           <div class="pln-playback-btns">
             <button type="button" class="pln-btn-primary" data-jrn-play aria-pressed="false">Putar</button>
             <button type="button" class="pln-btn-secondary" data-jrn-replay>Ulang</button>
-            <button type="button" class="pln-btn-secondary" data-jrn-fit title="Pusatkan peta ke seluruh rute">Pusatkan</button>
+            <button type="button" class="pln-btn-secondary" data-jrn-fit>Lihat seluruh rute</button>
           </div>
           <div class="pln-scrubber-wrap">
             <label class="pln-sr-only" for="pln-jrn-scrubber">Progres waktu tempuh simulasi kendaraan</label>
@@ -1446,7 +1442,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
       const profileText = hasFerry
         ? 'profil mobil + feri, tanpa lalu lintas langsung'
         : 'profil mobil, tanpa lalu lintas langsung';
-      jrnRefs.subtitle.textContent = `${state.route.name} · ${km} km · ±${durText}${state.route.summary ? ` via ${state.route.summary}` : ''} (${profileText}).`;
+      jrnRefs.subtitle.textContent = `${state.route.name}${state.route.summary ? ` via ${state.route.summary}` : ''} (${profileText}).`;
       jrnRefs.pills.innerHTML = `
         <span class="pln-pill pln-pill-accent pln-mono">${escapeHtml(km)} km · ±${escapeHtml(durText)}</span>
         <span class="pln-pill">${isValhalla ? 'Rute dinamis (Valhalla)' : 'Contoh statis'}</span>
@@ -1463,7 +1459,7 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
           : 'Memuat informasi contoh rute statis…';
       jrnRefs.pills.innerHTML = '<span class="pln-pill">Menghitung rute…</span>';
     } else if (state.routeError) {
-      jrnRefs.subtitle.textContent = 'Rute belum tersedia. Pilih asal/tujuan lain atau gunakan tombol contoh di atas.';
+      jrnRefs.subtitle.textContent = 'Rute belum tersedia. Pilih asal atau tujuan lain, atau gunakan rute contoh.';
       jrnRefs.pills.innerHTML = '<span class="pln-pill pln-pill-danger">Rute gagal</span>';
     } else if (!state.journeyVisible && !state.routeHoursLoaded) {
       jrnRefs.pills.innerHTML = '<span class="pln-pill">Menunggu halaman dibuka</span>';

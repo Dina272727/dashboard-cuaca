@@ -105,20 +105,17 @@ export function initMap(root,select,add) {
     }
   }
   map.on('moveend',distribute)
-  let width=root.clientWidth
   new ResizeObserver(()=>{
     if(!root.clientWidth) return
     map.invalidateSize({pan:true,animate:false})
-    if(width!==root.clientWidth) fit()
-    width=root.clientWidth
   }).observe(root)
-  return (places,hours,view,refit=false)=>{
+  return (places,hours,view,refit=false,centerPlace=false)=>{
     if(root.clientWidth && !map.getSize().x) map.invalidateSize({pan:false,animate:false})
     points=mapPoints(places,hours,view)
     active=view.placeId
     if (!last || refit) fit()
     const current=points.find(p=>p.id===active)
-    if(last && last!==active && current && !refit) {
+    if(current && !refit && (centerPlace || (last && last!==active))) {
       map.panTo([current.lat,current.lon],{animate:false})
     }
     last=active

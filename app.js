@@ -59,7 +59,7 @@ function choose(id,fromMap=false) {
   stop()
   view.placeId=id
   pinOpen=fromMap
-  render()
+  render(false,{centerPlace:fromMap})
 }
 function setTime(t,manual=true) {
   if(manual) stop()
@@ -116,7 +116,7 @@ function timeline(zone) {
   }
 }
 
-function render(refit=false) {
+function render(refit=false,{centerPlace=false}={}) {
   const {zone}=active(),t=view.atUtc,h=rowAt(t)
   const state={hours,places,view:{...view}}
   if(page!=='jelajah'){
@@ -146,13 +146,14 @@ function render(refit=false) {
   }
   timeline(zone)
   map??=initMap($('#map'),id=>choose(id,true),addPoint)
-  map(places,hours,view,refit)
+  map(places,hours,view,refit,centerPlace)
   renderProbe(h)
   $('#list div').replaceChildren(...mapPoints(places,hours,view).map(p=>
     button(p.name+' · '+fmt(p.value)+' '+p.unit+' · '+hourLabel(t,p.zone),()=>choose(p.id))))
 }
 function renderProbe(h){
-  $('#map-detail').hidden=!pinOpen
+  const detail=$('#map-detail'),opening=detail.hidden && pinOpen
+  detail.hidden=!pinOpen
   if(!pinOpen) return
   const p=active(),t=view.atUtc
   $('#probe-place').textContent=p.name
@@ -165,6 +166,10 @@ function renderProbe(h){
     item.append(label,data)
     return item
   }))
+  if(opening) {
+    detail.focus({preventScroll:true})
+    detail.scrollIntoView({block:'nearest'})
+  }
 }
 let contextKey=''
 function renderContext(zone,t){
@@ -326,7 +331,11 @@ $('#page-city').onchange=e=>choose(e.target.value)
 $('#page-hour').onchange=e=>setTime(Number(e.target.value))
 $('#pin-info').onclick=()=>$('#detail').click()
 $('#scale').addEventListener('click',stop)
-$('#pin-close').onclick=()=>{pinOpen=false;$('#map-detail').hidden=true}
+$('#pin-close').onclick=()=>{
+  pinOpen=false
+  $('#map-detail').hidden=true
+  $('#map-locations').focus()
+}
 function expand(on){
   explorer.classList.toggle('expanded',on)
   document.body.classList.toggle('map-open',on)

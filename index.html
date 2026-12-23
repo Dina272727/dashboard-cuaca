@@ -64,20 +64,22 @@
         <button id="detail">Detail lokasi &amp; model <svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
       </section>
       <section class="map-shell" aria-label="Peta titik cuaca">
-        <div id="map"></div>
-        <div class="layer"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><select id="layer" aria-label="Lapisan peta"></select></div>
-        <button id="fit">Lihat semua titik</button>
-        <button id="expand" aria-label="Peta layar penuh" aria-pressed="false" title="Peta layar penuh"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button>
-        <button id="scale" aria-label="Pengaturan dan keterangan lapisan"></button>
-        <button id="field-detail" hidden>Muat detail area</button>
-        <button id="map-locations">Daftar lokasi</button>
-        <div id="grid-status" role="status"></div>
-        <section id="map-detail" aria-label="Cuaca di titik pilihan" hidden>
+        <div class="map-stage">
+          <div id="map"></div>
+          <div class="layer"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><select id="layer" aria-label="Lapisan peta"></select></div>
+          <button id="fit">Lihat semua titik</button>
+          <button id="expand" aria-label="Peta layar penuh" aria-pressed="false" title="Peta layar penuh"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg></button>
+          <button id="scale" aria-label="Pengaturan dan keterangan lapisan"></button>
+          <button id="field-detail" hidden>Muat detail area</button>
+          <button id="map-locations">Daftar lokasi</button>
+          <div id="grid-status" role="status"></div>
+          <div id="map-error" role="status"></div>
+        </div>
+        <section id="map-detail" aria-labelledby="probe-place" tabindex="-1" hidden>
           <div class="probe-head"><strong id="probe-place"></strong><button id="pin-close" aria-label="Tutup ringkasan"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
           <p id="probe-reading"></p><dl id="probe-hours"></dl>
           <button id="pin-info">Detail lokasi &amp; model</button>
         </section>
-        <div id="map-error" role="status"></div>
       </section>
     </div>
     <section class="panel timeline" aria-label="Prakiraan per jam">
