@@ -843,13 +843,19 @@ export function initPlanner(activityRoot, journeyRoot, loadHours, options = {}) 
 
     const simClock = isFiniteNum(depUtc) ? fmtHourMin(depUtc + elapsedS * 1000, zone) : '—';
     const road = frame.roadName || seg?.name || 'Sepanjang rute';
-    const rainText = seg && seg.hasForecast ? `${fmtNum(seg.rainPct, 0)}%` : 'Kosong';
-    const rainStyle = seg ? rainStyleFor(seg.rainPct, seg.hasForecast) : rainStyleFor(null, false);
+    const hasForecast = !state.routeHoursLoading && Boolean(seg?.hasForecast);
+    const rainStyle = rainStyleFor(seg?.rainPct, hasForecast);
+    let rainLabel = 'Prakiraan hujan tidak tersedia';
+    if (state.routeHoursLoading) {
+      rainLabel = 'Memuat prakiraan…';
+    } else if (hasForecast) {
+      rainLabel = `Hujan ${fmtNum(seg.rainPct, 0)}%`;
+    }
 
     jrnRefs.hudClock.textContent = `${simClock} ${zoneShortLabel(zone)}`;
     jrnRefs.hudElapsed.textContent = fmtElapsedPair(elapsedS, totalS);
     jrnRefs.hudRoad.textContent = road;
-    jrnRefs.hudRain.textContent = `Hujan ${rainText}`;
+    jrnRefs.hudRain.textContent = rainLabel;
     jrnRefs.hudRain.style.backgroundColor = rainStyle.color;
     jrnRefs.hudRain.style.color = rainStyle.textColor;
 

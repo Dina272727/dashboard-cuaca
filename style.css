@@ -203,7 +203,7 @@ body.map-open{overflow:hidden}
 #play{background:var(--ink);color:#fff;width:44px;height:44px;flex:none;border-radius:50%}
 #play:hover:not(:disabled){background:#24364a}
 #play .ic{fill:currentColor}
-#slider{flex:1;margin:0 14px;height:6px}
+#slider{flex:1;margin:0 14px;height:44px}
 #time{font:600 15px/1 var(--mono);min-width:96px;text-align:center;white-space:nowrap}
 #speed{border:1px solid var(--line);background:none;min-height:36px;margin-left:8px;padding:5px 8px;font-family:var(--mono)}
 /* jam per jam: kolom tabel prakiraan, kolom aktif dibalik warnanya */
@@ -294,7 +294,7 @@ dialog::backdrop{background:#0f1c2a73}
  #detail{padding:10px 0}
  #scale{left:9px;bottom:24px;font-size:11px}
  .player{flex-wrap:wrap}
- #slider{flex-basis:100%;order:5;margin:14px 0 6px}
+ #slider{flex-basis:100%;order:5;margin:2px 0 0}
  #time{margin-left:auto}
  #strip button{min-width:70px}
 }
