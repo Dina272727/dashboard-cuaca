@@ -2,13 +2,22 @@
 
 > Dashboard interaktif prakiraan cuaca dan PM2.5 per jam untuk kota-kota di Indonesia dari Open-Meteo, dilengkapi evaluasi akurasi prakiraan terhadap pengamatan bandara NOAA.
 
-🌐 [Demo publik](https://dashboard-cuaca-sigma.vercel.app/) · Versi yang diperiksa pada 21 Desember 2026 berasal dari PR #1. Desain baru dan peta galat stasiun tersedia di branch lokal ini.
+🌐 [Demo publik di Vercel](https://dashboard-cuaca-sigma.vercel.app/)
 
-## Menjelajahi Langit
+## Isi Dashboard
+
+- **Chart 1 · Garis suhu per jam.** Bandingkan pola suhu 2–4 kota dalam satu hari. Penanda menunjukkan jam aktif, suhu minimum dan maksimum, serta rata-rata kota acuan.
+- **Chart 2 · Batang suhu antarkota.** Bandingkan suhu semua lokasi terpantau pada jam yang sama. Sumbu dimulai dari nol dan garis acuan menunjukkan rata-rata lokasi yang memiliki data.
+- **Chart 3 · Donat distribusi PM2.5.** Lihat jumlah dan persentase jam dalam tiap rentang konsentrasi PM2.5 di lokasi aktif.
+- **Chart 4 · Garis evaluasi suhu.** Bandingkan prakiraan 24 jam sebelumnya dengan pengamatan METAR di bandara pilihan untuk periode 7 atau 30 hari.
+- **Fitur interaktif** mencakup tooltip, pilihan kota dan variabel, filter periode dan stasiun, penggeser waktu, peta berlapis, serta perbandingan tiga waktu keberangkatan.
+- **Animasi** mencakup transisi awal halaman, pemutaran prakiraan per jam, gerak partikel angin dan hujan, serta kendaraan pada simulasi rute.
+
+### Menjelajahi Langit
 
 Navigasi tetap di atas layar. Pilihan lokasi dan waktu bertahan saat berpindah halaman dalam tab yang sama. Setiap halaman bisa dibuka langsung lewat alamatnya.
 
-- **Jelajah** (`#jelajah`) menampilkan gradasi cuaca dan lima kota Jawa atau sepuluh kota Indonesia. Ketuk kelompok pin untuk memperbesar, atau buka tombol **lokasi** untuk melihat semua angka. Ketuk peta atau pin untuk membuka ringkasan titik dan suhu tiga jam berikutnya. Tombol **Bagikan** menyiapkan tautan berisi wilayah, lapisan, dan jam absolut. Koordinat titik tambahan hanya disertakan jika dipilih secara eksplisit.
+- **Jelajah** (`#jelajah`) menampilkan gradasi cuaca dan lima kota Jawa atau sepuluh kota Indonesia. Ketuk kelompok pin untuk memperbesar, atau buka tombol **Daftar lokasi** untuk melihat semua angka. Ketuk peta atau pin untuk membuka ringkasan titik dan suhu tiga jam berikutnya. Tombol **Bagikan** menyiapkan tautan berisi wilayah, lapisan, dan jam absolut. Koordinat titik tambahan hanya disertakan jika dipilih secara eksplisit.
 - **Bandingkan** (`#bandingkan`) memperlihatkan selisih dua sampai empat kota terhadap kota nomor satu. Area berwarna, minimum, maksimum dan rata-rata pada grafik garis mengikuti kota acuan. Grafik batang mulai dari nol dan menunjukkan rata-rata lintas kota pada jam terpilih. Angka di tengah donat menghitung jam pada rentang PM2.5 dominan atau pilihan pengguna. Klik temuan untuk menyorot buktinya.
 - **Aktivitas** (`#aktivitas`) mengurutkan pilihan waktu berdasarkan aktivitas, durasi dan kondisi prakiraan. Kartu mengutamakan alasan pengurangan skor. Ketuk **Lihat di peta** untuk membuka kondisi di awal waktu yang direkomendasikan.
 - **Perjalanan** (`#perjalanan`) membandingkan tiga waktu berangkat untuk asal dan tujuan yang Anda pilih. Cari nama tempat di Indonesia atau masukkan koordinat. Rute mengikuti jaringan jalan dan feri kendaraan yang tercatat di OpenStreetMap. Pilih **Contoh Telkom → Braga** untuk mencoba rute Bandung yang tersimpan. Warna segmen mewakili peluang hujan di titik sampel pada jam tiba. Zona keberangkatan dan zona pada titik tujuan bisa berbeda.
@@ -40,6 +49,8 @@ Partikel menunjukkan arah tujuan angin dengan kecepatan relatif. Efek hujan meng
   - URL sumber: https://aviationweather.gov/data/api/
 - Nama dataset: Open-Meteo Geocoding API (pencarian lokasi)
   - URL sumber: https://open-meteo.com/en/docs/geocoding-api
+- Nama dataset: Natural Earth Admin 0 Countries, skala 1:50 juta (batas daratan Indonesia untuk gradasi)
+  - URL sumber: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/
 - Rute pilihan pengguna memakai [Valhalla FOSSGIS](https://valhalla.openstreetmap.de/) dan data [OpenStreetMap](https://www.openstreetmap.org/copyright). Koordinat dikirim saat pengguna meminta perhitungan. Waktu tempuh adalah estimasi mobil dan feri yang tidak mencakup jadwal kapal, antrean, lalu lintas langsung, atau kondisi keselamatan penyeberangan. Bila jalur tidak tersedia atau melebihi batas layanan, halaman menampilkan pesannya. [Kebijakan layanan demo](https://github.com/valhalla/valhalla#demo-server).
 - Rute contoh Telkom–Braga dibuat dengan [Project OSRM](https://project-osrm.org/) dan disimpan di `data/route.json`.
 
@@ -65,8 +76,9 @@ node --test
 - Latar langit dibuat dengan Nano Banana (Gemini), logo dan ikon digambar sebagai SVG
 - Vercel (deployment)
 
-## Deployment di Vercel
-Proyek statis menggunakan direktori utama sebagai akar situs, tanpa proses build. Setelah perubahan disetujui pemilik dan diterbitkan melalui repositori yang terhubung, periksa URL publik dari sesi baru. Pastikan data cuaca, berkas JSON, peta dan empat grafik termuat di laptop dan HP.
+### Deployment di Vercel
+
+Vercel menyajikan proyek statis dari direktori utama repositori. Situs produksi terhubung ke cabang `main` dan diperbarui setelah perubahan di-merge.
 
 ## Anggota
 - Jian Hazel Sitorus (103012300187)
